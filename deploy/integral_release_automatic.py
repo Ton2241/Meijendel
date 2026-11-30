@@ -175,15 +175,23 @@ def build_cache(linux, selectors=()):
 
 
 def mount_sources():
-    # Field 3 protects a bind source even when mounted at a different target.
-    # Field 4 protects a filesystem mounted inside a removal candidate.
+    # The mount point always protects its target. A regular filesystem root
+    # can also identify a bind source mounted somewhere else.
     paths = []
-    for line in Path("/proc/self/mountinfo").read_text().splitlines():
-        fields = line.split()
-        if len(fields) < 10 or "-" not in fields or not all(p.startswith("/") for p in fields[3:5]):
-            raise ValueError("Onbekend hostmountschema")
-        paths.extend(re.sub(r"\\([0-7]{3})", lambda value: chr(int(value[1], 8)), p)
-                     for p in fields[3:5])
+    for number, line in enumerate(Path("/proc/self/mountinfo").read_text().splitlines(), 1):
+        head, separator, tail = line.partition(" - ")
+        fields, filesystem = head.split(), tail.split()
+        if not separator or len(fields) < 6 or len(filesystem) != 3 or not fields[4].startswith("/"):
+            raise ValueError(f"Onbekend hostmountschema op regel {number}")
+        root, target = fields[3:5]
+        absolute_paths = [target]
+        if root.startswith("/"):
+            absolute_paths.append(root)
+        elif filesystem[0] != "nsfs" or not re.fullmatch(
+                r"(?:cgroup|ipc|mnt|net|pid|pid_for_children|time|time_for_children|user|uts):\[[0-9]+\]", root):
+            raise ValueError(f"Onbekend hostmountschema op regel {number} ({filesystem[0]})")
+        paths.extend(re.sub(r"\\([0-7]{3})", lambda value: chr(int(value[1], 8)), path)
+                     for path in absolute_paths)
     return sorted(set(paths))
 
 

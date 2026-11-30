@@ -311,6 +311,29 @@ class AutomaticReleaseCleanup(unittest.TestCase):
                 with self.assertRaises(FileNotFoundError):
                     automatic.live_context(self.linux, {"release": identities[paths["active"]]})
 
+    def test_namespace_mount_keeps_its_target_and_ordinary_bind_roots(self):
+        mountinfo = (
+            "22 1 8:0 /var/lib/source\\040files /mnt/ordinary rw shared:4 - ext4 /dev/vda rw\n"
+            "29 22 0:4 net:[4026532478] /run/docker/netns/live rw - nsfs nsfs rw\n"
+            "30 22 0:4 mnt:[4026532479] /var/lib/vwgm-integral/production/releases/retired/mount rw - nsfs nsfs rw\n"
+        )
+        with patch.object(automatic.Path, "read_text", return_value=mountinfo):
+            self.assertEqual(automatic.mount_sources(), [
+                "/mnt/ordinary", "/run/docker/netns/live",
+                "/var/lib/source files", "/var/lib/vwgm-integral/production/releases/retired/mount",
+            ])
+
+    def test_unknown_or_malformed_mounts_still_block_cleanup(self):
+        for row in (
+            "29 22 0:4 unknown:[42] /mnt/namespace rw - nsfs nsfs rw",
+            "29 22 0:4 net:[42] /mnt/namespace rw - tmpfs none rw",
+            "29 22 0:4 net:[42] relative-target rw - nsfs nsfs rw",
+            "29 22 0:4 / /mnt/namespace rw - nsfs",
+        ):
+            with self.subTest(row=row), patch.object(automatic.Path, "read_text", return_value=row):
+                with self.assertRaisesRegex(ValueError, "Onbekend hostmountschema"):
+                    automatic.mount_sources()
+
     def test_nonexact_or_referenced_build_cache_cannot_reach_mutation(self):
         invocation = ["docker", "buildx", "prune", "--force", "--filter",
                       "id=example123", "--filter", "inuse=false"]
