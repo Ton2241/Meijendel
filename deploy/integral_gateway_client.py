@@ -101,6 +101,45 @@ def prepare_presentation(previous_file,base_file,output,project):
  print(f"Presentatiepakket: {len(changes)} wijzigingen, {archive.stat().st_size} bytes, SHA-256 {prepared['sha256']}")
 
 
+def prepare_component(archive,base_file,output,project):
+ archive=checked_tree(archive)
+ output=checked_tree(output)
+ if archive.stat().st_size>PRESENTATION_LIMIT+1024**2:
+  raise ValueError('Websitecomponent overschrijdt de omvanggrens')
+ with tarfile.open(archive,'r:') as bundle:
+  member=bundle.next()
+  if member is None or member.name!='website-component.json' or not member.isfile() or member.size>1024**2:
+   raise ValueError('Geen websitecomponentmanifest')
+  with bundle.extractfile(member) as stream:plan=json.load(stream)
+ base=json.loads(base_file.read_bytes())
+ base_commits={name:base['source_commits'][name] for name in ('Meijendel','VWG_M')}
+ if (plan['schema']!='vwgm-website-component-plan-v1' or plan['production_commits']!=base_commits
+     or plan['base_manifest_sha256']!=core.sha(base_file) or plan['base_release']!=base['release_id']):
+  raise ValueError('Websitecomponent heeft een andere releasebasis')
+ commits=base['source_commits']|{'VWG_M':plan['candidate_vwg_m_commit']}
+ if any(not re.fullmatch('[a-f0-9]{40}',value) for value in commits.values()):
+  raise ValueError('Websitecomponent vereist exacte broncommits')
+ output.mkdir(mode=0o700)
+ prepared=dict(schema='meijendel-integral-prepared-v1',commits=commits,
+               recipe=dict(analysis_root=str(project.parent/'Meijendel'),website_root=str(project.parent/'VWG_M')),
+               project_root=str(project),archive=str(archive),sha256=core.sha(archive),
+               intent='production',website_component=True,component_base=base_commits)
+ path=output/'prepared.json'
+ core.atomic_json(path,prepared)
+ print('PREPARED='+str(path),flush=True)
+ return path
+
+
+def check_component_sources(prepared,repos):
+ for name,root in repos.items():
+  commit=prepared['commits'][name]
+  if not re.fullmatch('[a-f0-9]{40}',commit):
+   raise ValueError('Websitecomponent vereist exacte broncommits')
+  run(['git','-C',root,'merge-base','--is-ancestor',commit,'refs/remotes/origin/main'])
+ run(['git','-C',repos['VWG_M'],'merge-base','--is-ancestor',
+      prepared['component_base']['VWG_M'],prepared['commits']['VWG_M']])
+
+
 def check_preflight_commits(response,prepared,repos):
  if response.get('stage')!='preflight' or response.get('commits')!=prepared['commits']:
   raise ValueError('Preflight hoort niet bij de voorbereide release')
@@ -285,12 +324,19 @@ def execute(prepared_file,stage,install=False,yes=False):
  p=json.loads(prepared_file.read_text());analysis=Path(p['recipe']['analysis_root']);website=Path(p['recipe']['website_root']);project=Path(p['project_root']);out=prepared_file.parent
  key=Path.home()/'.ssh/vwgm_spectraip_ed25519';target='ton@45.87.43.90'
  if stage=='cleanup-inbox':
+  if p.get('website_component'):raise ValueError('Websitecomponenten gebruiken geen oudere uploadmap')
   if p['intent']!='production' or not yes:raise ValueError('Inboxopruiming vraagt een productiepak en --yes')
   return cleanup_legacy_inbox(p,target,key)
  if p['intent']=='isolated_trial':out=checked_tree(out)
  repos={'Meijendel':analysis,'VWG_M':website,'VWG_Project':project}
- for name,path in repos.items():
-  if check_checkout(path)!=p['commits'][name]:raise ValueError('Broncommit veranderd sinds pakketbouw: '+name)
+ if p.get('website_component'):
+  if install or stage not in ('receive','apply','finalize','adopt-finalization') or not (
+      os.getenv('VWG_MANAGED_DEPLOY_TARGET') and os.getenv('VWG_MANAGED_DEPLOY_SSH_KEY')):
+   raise ValueError('Websitecomponenten gaan uitsluitend via de beheerde wachtrij')
+  check_component_sources(p,repos)
+ else:
+  for name,path in repos.items():
+   if check_checkout(path)!=p['commits'][name]:raise ValueError('Broncommit veranderd sinds pakketbouw: '+name)
  if core.sha(p['archive'])!=p['sha256']:raise ValueError('Lokaal pakket gewijzigd')
  if stage in ('apply','rollback') and (p['intent']!='production' or not yes):raise ValueError('Productieactie vraagt een productiepak en --yes')
  managed_target=os.getenv('VWG_MANAGED_DEPLOY_TARGET','')
@@ -347,10 +393,13 @@ def execute(prepared_file,stage,install=False,yes=False):
 
 
 def main():
- a=argparse.ArgumentParser(description=__doc__);a.add_argument('--recipe',type=Path);a.add_argument('--baseline-bootstrap',type=Path);a.add_argument('--output',type=Path);a.add_argument('--project-root',type=Path);a.add_argument('--prepared',type=Path);a.add_argument('--stage',choices=['prepare','prepare-presentation','receive','preflight','rehearse','apply','rollback','cleanup','cleanup-inbox','finalize','adopt-finalization'],default='prepare');a.add_argument('--base-manifest',type=Path);a.add_argument('--install-gateway',action='store_true');a.add_argument('--yes',action='store_true');args=a.parse_args()
+ a=argparse.ArgumentParser(description=__doc__);a.add_argument('--recipe',type=Path);a.add_argument('--baseline-bootstrap',type=Path);a.add_argument('--output',type=Path);a.add_argument('--project-root',type=Path);a.add_argument('--prepared',type=Path);a.add_argument('--stage',choices=['prepare','prepare-presentation','prepare-component','receive','preflight','rehearse','apply','rollback','cleanup','cleanup-inbox','finalize','adopt-finalization'],default='prepare');a.add_argument('--base-manifest',type=Path);a.add_argument('--install-gateway',action='store_true');a.add_argument('--yes',action='store_true');args=a.parse_args()
  if args.stage=='prepare-presentation':
   if not all([args.prepared,args.base_manifest,args.output,args.project_root]):a.error('prepare-presentation vraagt prepared, base-manifest, output en project-root')
   prepare_presentation(args.prepared,args.base_manifest,args.output,args.project_root)
+ elif args.stage=='prepare-component':
+  if not all([args.prepared,args.base_manifest,args.output,args.project_root]):a.error('prepare-component vraagt pakket, basismanifest, output en project-root')
+  prepare_component(args.prepared,args.base_manifest,args.output,args.project_root)
  elif args.stage=='prepare':
   if not all([args.recipe,args.output,args.project_root]):a.error('prepare vraagt recipe, output en project-root')
   prepare(args.recipe,args.baseline_bootstrap,args.output,args.project_root)

@@ -509,3 +509,63 @@ class PresentationReleaseContract(unittest.TestCase):
 
 if __name__ == '__main__':
  unittest.main()
+
+class WebsiteComponentContract(unittest.TestCase):
+ def test_component_validates_website_diff_and_appends_sql(self):
+  path='website/app/main.py'
+  migration='website/sql/193_finance_workflow.sql'
+  active={'files':{path:'a'*64,'data/meijendel.sql':'b'*64},'cms':{'migrations':[]}}
+  plan={'files':{path:{'before':'a'*64,'after':'c'*64}},
+        'postgresql_migrations':[{'path':migration,'sha256':'d'*64}]}
+  self.assertEqual(linux.website_component_changes(active,plan),
+                   {path:'c'*64,migration:'d'*64})
+  with self.assertRaises(ValueError):
+   linux.website_component_changes(active,plan|{'files':{'data/meijendel.sql':{'before':'b'*64,'after':'e'*64}}})
+  with self.assertRaises(ValueError):
+   linux.website_component_changes(active,plan|{'files':{path:{'before':'e'*64,'after':'c'*64}}})
+  with self.assertRaises(ValueError):
+   linux.website_component_changes(active|{'files':active['files']|{migration:'d'*64}},plan)
+
+ def test_migration_uses_sql_statement_boundary_and_one_transaction(self):
+  body=linux.component_migration_statement(b'begin;\nCREATE TABLE app.proef(id integer);\ncommit;\n')
+  self.assertIn('CREATE TABLE app.proef',body)
+  self.assertNotIn('commit;',body)
+  self.assertIn('EXECUTE',body)
+  self.assertTrue(body.startswith('DO '))
+  self.assertIn('COMMIT;',linux.component_migration_statement(b'SELECT 1; COMMIT; SELECT 2;'))
+
+ def test_archive_reuses_existing_data_and_binds_the_exact_website_commit(self):
+  import hashlib,io,tarfile
+  from unittest.mock import patch
+  digest=lambda data:hashlib.sha256(data).hexdigest()
+  with tempfile.TemporaryDirectory() as sandbox:
+   control=Path(sandbox);root=control/'production';state=root/'state'
+   active=root/'releases/basis';state.mkdir(parents=True)
+   entry='website/app/main.py';sql='data/meijendel.sql'
+   baseline={entry:b'old website',sql:b'unchanged data','www/release-config.json':b'{"release_id":"basis"}'}
+   for name,data in baseline.items():
+    target=active/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+   commits={'Meijendel':'a'*40,'VWG_M':'b'*40,'VWG_Project':'c'*40}
+   for name,value in commits.items():(state/(name+'.commit')).write_text(value)
+   old=dict(release_id='basis',source_commits=commits,source_hash=digest(baseline[sql]),year_to=2025,
+            cms={'migrations':[]},files={name:digest(data) for name,data in baseline.items()})
+   linux.core.atomic_json(active/'release.json',old);linux.core.set_current(root,active)
+   candidate=b'isolated website'
+   plan=dict(schema=linux.COMPONENT_SCHEMA,base_release='basis',
+             base_manifest_sha256=linux.core.sha(active/'release.json'),
+             production_commits={name:commits[name] for name in ('Meijendel','VWG_M')},
+             candidate_vwg_m_commit='d'*40,
+             files={entry:{'before':old['files'][entry],'after':digest(candidate)}},postgresql_migrations=[])
+   bundle=control/'test.tar'
+   with tarfile.open(bundle,'w') as archive:
+    for name,data in [('website-component.json',json.dumps(plan).encode()),(entry,candidate)]:
+     member=tarfile.TarInfo(name);member.size=len(data);archive.addfile(member,io.BytesIO(data))
+   out=control/'verified'
+   with (patch.object(linux,'CONTROL',control),patch.object(linux,'STATE',state),
+         patch.object(linux.core,'verify',return_value=old),patch.object(linux,'verify_release')):
+    linux.unpack_release(bundle,out,commits['Meijendel'])
+   self.assertEqual((out/'payload'/entry).read_bytes(),candidate)
+   self.assertTrue((out/'payload'/sql).samefile(active/sql))
+   self.assertEqual((active/entry).read_bytes(),baseline[entry])
+   self.assertEqual(linux.jsonfile(out/'receipt.json')['commits'],commits|{'VWG_M':'d'*40})
+   self.assertEqual(linux.core.current(root),active)

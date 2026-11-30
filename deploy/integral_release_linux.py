@@ -46,10 +46,10 @@ def guard_payload(m):
            'www/bmp_meijendel_data.json','www/bmp_meijendel_data.json.manifest']
  if any(p not in m['files'] for p in required):raise ValueError('Niet gecontroleerde component')
  for relative in m.get('cms',{}).get('migrations',[]):
-  if not re.fullmatch(r'sql/[0-9]{3}_[a-z0-9_]+\.sql',relative) or 'website/'+relative not in m['files']:raise ValueError('Niet gecontroleerde migratie')
+  if not re.fullmatch(r'sql/[0-9]{1,4}_[a-z0-9_]+\.sql',relative) or 'website/'+relative not in m['files']:raise ValueError('Niet gecontroleerde migratie')
 
 def approved_migration(relative,digest,catalogue):
- if not re.fullmatch(r'sql/[0-9]{3}_[a-z0-9_]+\.sql',relative) or catalogue.get(relative)!=digest:raise ValueError('CMS-migratie niet door root goedgekeurd')
+ if not re.fullmatch(r'sql/[0-9]{1,4}_[a-z0-9_]+\.sql',relative) or catalogue.get(relative)!=digest:raise ValueError('CMS-migratie niet door root goedgekeurd')
 
 def owned_objects(names):
  if not set(OBJECTS[1:]).issubset(set(names)):raise ValueError('Productie-eigen websiteobjecten ontbreken')
@@ -306,7 +306,7 @@ class LinuxHooks:
   result=run(docker_mysql(self.mysql,'mysqldump',('--single-transaction','--no-tablespaces','--set-gtid-purged=OFF','--skip-comments','--skip-dump-date','--order-by-primary',self.mysql_db,*names)),capture_output=True)
   return hashlib.sha256(result.stdout).hexdigest()
  def database_metadata(self):
-  value=self.pgsql("SELECT json_build_object('owner',pg_get_userbyid(datdba),'acl',(SELECT json_agg(json_build_object('role',CASE WHEN grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(grantee) END,'privilege',privilege_type,'grantable',is_grantable)) FROM aclexplode(coalesce(datacl,acldefault('d',datdba))))) FROM pg_database WHERE datname='"+self.db+"';",'postgres')
+  value=self.pgsql("SELECT json_build_object('owner',pg_get_userbyid(datdba),'acl',(SELECT json_agg(json_build_object('role',CASE WHEN grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(grantee) END,'privilege',privilege_type,'grantable',is_grantable) ORDER BY grantee,privilege_type) FROM aclexplode(coalesce(datacl,acldefault('d',datdba))))) FROM pg_database WHERE datname='"+self.db+"';",'postgres')
   return json.loads(value)
  def restore_pg(self,path,metadata):
   self.pgsql("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='"+self.db+"' AND pid<>pg_backend_pid();",'postgres')
@@ -667,10 +667,125 @@ def assemble_presentation(archive,base,commit):
  verify_release(base,commit)
 
 
+COMPONENT_SCHEMA = 'vwgm-website-component-plan-v1'
+COMPONENT_SQL = re.compile(r'website/sql/[0-9]{1,4}_[a-z0-9_]+\.sql')
+COMPONENT_HASH = re.compile(r'[a-f0-9]{64}')
+
+
+def website_component_changes(active,plan):
+ changes={}
+ for name,hashes in plan['files'].items():
+  if (not name.startswith(('website/app/','website/docs/handleidingen/')) or not presentation_path(name)
+      or active['files'].get(name)!=hashes['before'] or not COMPONENT_HASH.fullmatch(hashes['after'])):
+   raise ValueError('Componentbestand valt buiten de website of wijkt af van de actieve basis: '+name)
+  changes[name]=hashes['after']
+ if not changes:raise ValueError('Lege websitecomponent')
+ migrations=plan['postgresql_migrations']
+ previous=max((int(Path(name).name.split('_',1)[0]) for name in active['cms']['migrations']),default=0)
+ for item in migrations:
+  name=item['path'];digest=item['sha256']
+  if (not COMPONENT_SQL.fullmatch(name) or name in active['files'] or name in changes
+      or not COMPONENT_HASH.fullmatch(digest)):
+   raise ValueError('Ongeldig of bestaand PostgreSQL-migratiebestand: '+name)
+  number=int(Path(name).name.split('_',1)[0])
+  if number<=previous:raise ValueError('Ongeldige volgorde van PostgreSQL-migraties')
+  changes[name]=digest
+  previous=number
+ return changes
+
+
+def component_migration_statement(source):
+ text=source.decode('utf-8').strip()
+ # Strip only an outer pair. PostgreSQL rejects transaction commands in
+ # the dynamic SQL, including commands nested in a migration body.
+ outer=re.fullmatch(r'(?is)BEGIN\s*;\s*(.*?)\s*COMMIT\s*;',text)
+ if outer:text=outer.group(1)
+ tag='$vwgm_'+hashlib.sha256(source).hexdigest()+'$'
+ block='$vwgm_component$'
+ if not text or tag in text or block in text:
+  raise ValueError('Onbruikbare SQL-migratie')
+ return 'DO '+block+' BEGIN EXECUTE '+tag+text+tag+'; END; '+block
+
+
+def is_component_archive(archive):
+ if archive.stat().st_size>PRESENTATION_LIMIT+1024**2:return False
+ try:
+  with tarfile.open(archive,'r:') as bundle:
+   first=bundle.next()
+   return first is not None and first.name=='website-component.json'
+ except tarfile.ReadError:
+  return False
+
+
+def assemble_website_component(archive,base,commit):
+ root=CONTROL/'production';active=core.current(root)
+ if active is None or active.parent!=root/'releases':
+  raise ValueError('Geen beheerde actieve websitebasis')
+ old=core.verify(active)
+ base_commits={name:old['source_commits'][name] for name in ('Meijendel','VWG_M')}
+ if commit!=base_commits['Meijendel'] or any(
+     (STATE/(name+'.commit')).read_text().strip()!=value for name,value in base_commits.items()):
+  raise ValueError('Actieve productiecommits wijken af van de componentbasis')
+ with tarfile.open(archive,'r:') as bundle:
+  members={};total=0
+  for item in bundle:
+   total+=item.size
+   if (not item.isfile() or item.size<0 or item.name in members or len(members)>=2048
+       or total>PRESENTATION_LIMIT+1024**2):
+    raise ValueError('Ongeldig websitecomponentarchief')
+   members[item.name]=item
+  meta=members.pop('website-component.json')
+  if meta.size>1024**2 or total-meta.size>PRESENTATION_LIMIT:
+   raise ValueError('Websitecomponent overschrijdt de opslaggrens')
+  with bundle.extractfile(meta) as source:plan=json.load(source)
+  candidate=plan['candidate_vwg_m_commit']
+  if (plan['schema']!=COMPONENT_SCHEMA or plan['base_release']!=active.name
+      or plan['base_manifest_sha256']!=core.sha(active/'release.json')
+      or plan['production_commits']!=base_commits or not re.fullmatch('[a-f0-9]{40}',candidate)
+      or candidate==base_commits['VWG_M']):
+   raise ValueError('Websitecomponent hoort bij een andere actieve basis')
+  changes=website_component_changes(old,plan)
+  if set(members)!=set(changes):raise ValueError('Websitecomponent en archief verschillen')
+  if shutil.disk_usage(base.parent).free<total+GIB:
+   raise ValueError('Onvoldoende ruimte voor de websitecomponent en de PostgreSQL-terugval')
+  payload=base/'payload'
+  files=old['files']|changes
+  for name,digest in files.items():
+   target=core.safe_path(payload,name)
+   target.parent.mkdir(parents=True,exist_ok=True)
+   if name in changes:
+    with bundle.extractfile(members[name]) as source,target.open('xb') as destination:
+     shutil.copyfileobj(source,destination)
+    if core.sha(target)!=digest:raise ValueError('Websitebestand wijkt af: '+name)
+    target.chmod(0o644)
+   elif name!='www/release-config.json':
+    os.link(core.safe_path(active,name),target)
+  release_id='website-'+core.sha(archive)[:40]
+  config=payload/'www/release-config.json'
+  core.atomic_json(config,jsonfile(active/'www/release-config.json')|{'release_id':release_id})
+  files['www/release-config.json']=core.sha(config)
+  migrations=[item['path'].removeprefix('website/') for item in plan['postgresql_migrations']]
+  manifest={k:v for k,v in old.items() if k not in {'source_commits','gateway_package_sha256'}}
+  manifest.update(release_id=release_id,files=files,cms=old['cms']|{'migrations':old['cms']['migrations']+migrations})
+  commits=old['source_commits']|{'VWG_M':candidate}
+  receipt=dict(schema='meijendel-integral-gateway-v1',commits=commits,intent='production',
+               canonical_export_validated=True,source_hash=old['source_hash'],year_to=old['year_to'])
+  core.atomic_json(payload/'release.json',manifest)
+  core.atomic_json(base/'receipt.json',receipt)
+  secret_json(base/'presentation.json',dict(schema=COMPONENT_SCHEMA,base_release=active.name,
+              base_manifest_sha256=plan['base_manifest_sha256'],base_commits=base_commits,migrations=migrations))
+  verify_release(base,commit)
+ if migrations:
+  h=LinuxHooks(jsonfile(root/'private/settings.json'))
+  component_migrations(h,payload,migrations)
+
+
 def unpack_release(archive,base,commit):
  with tempfile.TemporaryDirectory(prefix='.release-',dir=base.parent) as scratch:
   candidate=Path(scratch)/'verified'
-  if is_presentation_archive(archive):
+  if is_component_archive(archive):
+   assemble_website_component(archive,candidate,commit)
+  elif is_presentation_archive(archive):
    assemble_presentation(archive,candidate,commit)
   else:
    if shutil.disk_usage(BASE).free<28*GIB:
@@ -1469,10 +1584,145 @@ def record_production_commits(package):
   temp.write_text(commits[name]+'\n');temp.replace(path)
 
 
+def component_ledger(h):
+ statement="SELECT coalesce(json_object_agg(filename,sha256),'{}') FROM app.schema_migrations"
+ return json.loads(h.pgsql(statement))
+
+
+def component_migrations(h,package,names):
+ if not names:return {}
+ catalogue=INSTALL/'integral_migrations.json'
+ secure_file(catalogue)
+ approved=jsonfile(catalogue)['files']
+ ledger=component_ledger(h)
+ highest=max((int(name.split('_',1)[0]) for name in ledger
+              if COMPONENT_SQL.fullmatch('website/sql/'+name)),default=0)
+ result={}
+ for relative in names:
+  source=core.safe_path(package,'website/'+relative)
+  digest=core.sha(source)
+  approved_migration(relative,digest,approved)
+  number=int(source.name.split('_',1)[0])
+  if source.name in ledger or number<=highest:
+   raise ValueError('Migratie is al geregistreerd of heeft een lager volgnummer: '+source.name)
+  highest=number
+  result[source.name]=(digest,component_migration_statement(source.read_bytes()))
+ return result
+
+
+def apply_component_migrations(h,migrations):
+ args=['psql','-X','--single-transaction','-v','ON_ERROR_STOP=1','-d',h.db,
+       '-c','LOCK TABLE app.schema_migrations IN EXCLUSIVE MODE']
+ for name,(digest,statement) in migrations.items():
+  if not COMPONENT_SQL.fullmatch('website/sql/'+name) or not COMPONENT_HASH.fullmatch(digest):
+   raise ValueError('Ongeldige migratie-identiteit vóór PostgreSQL-transactie')
+  number=int(name.split('_',1)[0])
+  order_guard=("DO $guard$ BEGIN IF EXISTS (SELECT 1 FROM app.schema_migrations "
+               "WHERE CASE WHEN filename ~ '^[0-9]{1,4}_' THEN split_part(filename,'_',1)::int END >= "
+               +str(number)+") THEN RAISE EXCEPTION 'PostgreSQL-migratiestand gewijzigd'; END IF; END; $guard$")
+  args.extend(('-c',order_guard,'-c',statement,'-c',"INSERT INTO app.schema_migrations(filename,sha256) VALUES('"+name+"','"+digest+"')"))
+ with h.log.open('ab') as log:h.pg(args,stdout=log,stderr=log)
+ ledger=component_ledger(h)
+ if any(ledger.get(name)!=digest for name,(digest,_) in migrations.items()):
+  raise RuntimeError('PostgreSQL-migraties zijn niet aantoonbaar geregistreerd')
+
+
+def restore_component_pg(h,archive):
+ # The data and database settings/rights are taken from the same local dump.
+ with archive.open('rb') as source,h.log.open('ab') as log:
+  h.pg(['pg_restore','--create','--clean','--if-exists','--exit-on-error','--dbname=postgres'],
+       stdin=source,stdout=log,stderr=log)
+
+
+COMPONENT_FENCE = 'vwgm_deploy_rollback'
+
+
+def fence_component_traffic(h):
+ h.logged(['nft','-f','-'],input=(
+  'create table inet '+COMPONENT_FENCE+'\n'
+  'add chain inet '+COMPONENT_FENCE+' input { type filter hook input priority -10; policy accept; }\n'
+  'add rule inet '+COMPONENT_FENCE+' input iifname != "lo" tcp dport { 80, 443 } reject with tcp reset\n'
+  'add rule inet '+COMPONENT_FENCE+' input iifname != "lo" udp dport 443 drop\n').encode())
+
+
+def activate_website_component(root,old,new,h,latch,names):
+ migrations=component_migrations(h,new,names)
+ if not migrations:
+  return activate_presentation(root,old,new,h,latch,record_production_commits)
+ journal_path=root/'journal.json'
+ prior_journal=jsonfile(journal_path)
+ journal=dict(kind='website_component',previous=old.name,attempted=new.name,phase='preparing')
+ # Keep the exact PostgreSQL fallback in the closed runtime directory.
+ backup=root_directory(h.private/'website-component-rollback'/new.name,0o700)
+ archive=backup/'cms.dump'
+ if archive.exists() or archive.is_symlink():
+  raise ValueError('Er bestaat al een PostgreSQL-terugval voor deze component')
+ fence=False;app_stopped=False;pg_changed=False;switched=False
+ core.atomic_json(journal_path,journal)
+ latch()
+ try:
+  fence_component_traffic(h);fence=True
+  h.stop_production_writers()
+  app_stopped=True
+  h.logged(['systemctl','stop','vwg-m-linux-app'])
+  if h.pgsql("SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid()")!='0':
+   raise ValueError('Er is nog een andere PostgreSQL-sessie actief')
+  migrations=component_migrations(h,new,names)
+  state=h.database_metadata()
+  fingerprint=h.pg_fingerprint()
+  if shutil.disk_usage(backup).free < max(GIB,2*int(h.pgsql('SELECT pg_database_size(current_database())'))):
+   raise ValueError('Onvoldoende ruimte voor de PostgreSQL-terugval')
+  with archive.open('xb') as destination,h.log.open('ab') as log:
+   h.pg(['pg_dump','--format=custom','--create','--dbname='+h.db],stdout=destination,stderr=log)
+   destination.flush();os.fsync(destination.fileno())
+  with archive.open('rb') as source,h.log.open('ab') as log:
+   h.pg(['pg_restore','--list'],stdin=source,stdout=log,stderr=log)
+  proof=dict(sha256=core.sha(archive),database=state,tables=fingerprint)
+  secret_json(backup/'postgresql.json',proof)
+  core.atomic_json(journal_path,journal|dict(phase='website_switch',postgresql_backup=str(backup),timers=h.timers))
+  pg_changed=True
+  apply_component_migrations(h,migrations)
+  switched=True
+  core.set_current(root,new)
+  switch_presentation_consumers(h,old,new)
+  record_production_commits(new)
+  core.atomic_json(journal_path,journal|dict(phase='active',postgresql_backup=str(backup),
+             activated_at=datetime.now(timezone.utc).isoformat().replace('+00:00','Z')))
+ except BaseException:
+  try:
+   if pg_changed:
+    h.logged(['systemctl','stop','vwg-m-linux-app'])
+    if core.sha(archive)!=proof['sha256']:raise ValueError('PostgreSQL-terugval wijkt af')
+    restore_component_pg(h,archive)
+    if h.pg_fingerprint()!=proof['tables'] or h.database_metadata()!=proof['database']:
+     raise RuntimeError('PostgreSQL-terugval wijkt af van de beginstaat')
+   if switched:
+    core.set_current(root,old)
+    switch_presentation_consumers(h,new,old)
+    record_production_commits(old)
+   elif app_stopped:
+    h.logged(['systemctl','start','vwg-m-linux-app'])
+    h.health(old)
+   core.atomic_json(journal_path,prior_journal)
+   if getattr(h,'timers',[]):h.logged(['systemctl','start',*h.timers])
+   if fence:h.logged(['nft','delete','table','inet',COMPONENT_FENCE])
+  except BaseException:
+   core.atomic_json(journal_path,journal|dict(phase='recovery_failed',postgresql_backup=str(backup),
+                                             timers=getattr(h,'timers',[])))
+   raise
+  latch(False)
+  raise
+ if getattr(h,'timers',[]):h.logged(['systemctl','start',*h.timers])
+ h.logged(['nft','delete','table','inet',COMPONENT_FENCE])
+
+
 def production_presentation(stage,base,receipt,m,latch):
  check_production_release(stage,base,receipt,m)
  root=CONTROL/'production'
  marker=jsonfile(base/'presentation.json')
+ component=marker['schema']==COMPONENT_SCHEMA
+ if component and stage!='apply':
+  raise ValueError('Na vrijgave vraagt PostgreSQL-herstel een afzonderlijke herstelbeslissing')
  baseline=core.safe_path(root/'releases',marker['base_release'])
  if marker['base_manifest_sha256']!=core.sha(baseline/'release.json'):
   raise ValueError('Basisrelease wijkt af van het presentatiepakket')
@@ -1503,7 +1753,10 @@ def production_presentation(stage,base,receipt,m,latch):
     candidate.rename(package)
  else:
   core.verify(baseline)
- activate_presentation(root,before,after,h,latch,record_production_commits)
+ if component:
+  activate_website_component(root,before,after,h,latch,marker['migrations'])
+ else:
+  activate_presentation(root,before,after,h,latch,record_production_commits)
 
 
 def production_action(stage,commit,base,receipt,m):
@@ -1665,6 +1918,8 @@ def main():
    queue_check('require-active',a.sha256)
    if not (base/'presentation.json').is_file():start_mutation()
   if (base/'presentation.json').is_file():
+   if not queued and jsonfile(base/'presentation.json')['schema']==COMPONENT_SCHEMA:
+    raise ValueError('Websitecomponent vereist de beheerde wachtrij')
    production_presentation(a.stage,base,receipt,m,start_mutation)
   else:
    production_action(a.stage,a.commit,base,receipt,m)

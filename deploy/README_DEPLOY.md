@@ -932,3 +932,37 @@ release) meegeven. De gateway accepteert alleen vervanging van de 19
 bekende TRIM- en MSI-CSV’s. De landelijke reeks, formele
 bootstrapbestanden, SQL-export, browserdataset en runtimebinding vallen
 buiten deze uitbreiding.
+
+### Websitecomponent met PostgreSQL-migraties
+
+Gebruik de VWG_M-componentbouwer om de goedgekeurde modulecommit te
+vergelijken met het actieve website-manifest. Neem die exacte commit in de
+geschiedenis van `origin/main` op. De gatewayclient controleert haar
+voorouderschap en gebruikt de hash van het afzonderlijke pakket. De overige
+wijzigingen op `main` gaan daardoor niet mee.
+
+Maak uit het lokale componentarchief een beheerd ontvangstbewijs met
+`integral_gateway_client.py --stage prepare-component --prepared PAKKET.tar
+--base-manifest ACTIEF_RELEASE_JSON --output NIEUWE_T7_MAP --project-root
+/Users/ton/Documents/GitHub/VWG_Project`. Gebruik daarna de bestaande beheerde
+`receive`- en `apply`-fasen met het nieuwe `prepared.json` en een akkoord op
+de pakkethash. Gebruik de root-beheerde migratiecatalogus voor de exacte
+SHA-256 van iedere nieuwe SQL-migratie. Bij ontvangst en activering toetst de
+VPS haar volgnummer en hash opnieuw aan de actuele database en releasebasis.
+
+De gateway maakt een nieuwe releasebinding met dezelfde ecologische
+bestanden en hergebruikt de bestaande SQL-export op schijf. Voor een
+PostgreSQL-migratie sluit zij webverkeer van buiten de VPS tijdelijk af,
+pauzeert zij website en achtergrondtaken en maakt zij een lokale
+PostgreSQL-terugval. Nieuwe migraties en de regels in
+`app.schema_migrations` vormen één transactie. Versieregistratie volgt na de
+rooktest. Bij een fout vóór vrijgave controleert zij de herstelde website,
+gegevens en databaserechten voordat zij het verkeer en de timers hervat.
+Bij onbevestigd herstel blijft de productielock staan. Terugval op een
+databasekopie na vrijgave vraagt een apart herstelbesluit, want er kunnen
+inmiddels nieuwe gegevens zijn geschreven.
+
+De uitvoerder en de checksum voor de automatische opruimer moeten bij
+productie-installatie bij dezelfde versie horen. Ook de migratiecatalogus
+moet de hashes van de aangeboden migraties bevatten. Het transport en het
+akkoord voor een websitecomponent gebruiken het bestaande beheerpad.
