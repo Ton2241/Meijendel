@@ -201,19 +201,115 @@ class AutomaticReleaseCleanup(unittest.TestCase):
         context = {
             "active": active,
             "previous": previous,
-            "releases": all_records[:-1],
+            "rollback": backup,
+            "releases": all_records[3:-1],
             "sealed_packages": all_records,
             "inbox": [{"digest": item["package_digest"]} for item in all_records],
         }
-        with (
-            patch.object(automatic, "root_json", return_value={"package": backup["path"]}),
-            patch.object(automatic, "queue_references", return_value={queued["package_digest"]}),
-        ):
+        with patch.object(automatic, "queue_references", return_value={queued["package_digest"]}):
             automatic.planned_cleanup(self.linux, context, {}, self.inventory, datetime.now(timezone.utc))
         supplied = self.linux.build_finalization_plan.call_args.args[0]
-        self.assertEqual(supplied["releases"], [active, previous, retired])
+        self.assertEqual(supplied["releases"], [retired])
         self.assertEqual(supplied["sealed_packages"], [retired])
         self.assertEqual(supplied["inbox"], [{"digest": retired["package_digest"]}])
+
+    def test_historical_data_link_does_not_block_other_cleanup(self):
+        self.live.stop()
+        with tempfile.TemporaryDirectory() as directory:
+            self.linux.CONTROL = Path(directory)
+            releases = self.linux.CONTROL / "production/releases"
+            packages = self.linux.CONTROL / "packages"
+            packages.mkdir()
+            names = ("active", "previous", "rollback", "historical", "shared", "retired", "legacy-0123456789ab")
+            digests = dict(zip(names, ("a", "b", "c", "d", "d", "e", "f"), strict=True))
+            paths = {name: releases / name for name in names}
+            identities = {}
+            for name, path in paths.items():
+                (path / "website/app").mkdir(parents=True)
+                identities[path] = {"release_id": name, "package_digest": digests[name] * 64, "commits": {}}
+                (path / "release.json").write_text(json.dumps({
+                    "schema": "meijendel-integral-release-v1", "release_id": name,
+                    "gateway_package_sha256": digests[name] * 64,
+                }))
+            baseline = paths[names[-1]]
+            (baseline / "legacy.json").write_text("{}")
+            (baseline / "release.json").write_text(json.dumps({
+                "schema": "meijendel-integral-release-v1", "release_id": baseline.name,
+                "legacy": True, "mode": "production", "files": {"legacy.json": "f" * 64},
+            }))
+            self.linux.core.sha.return_value = "f" * 64
+            shared_data = Path(directory) / "website-data"
+            shared_data.mkdir()
+            sentinel = shared_data / "outside-release"
+            sentinel.write_text("behouden")
+            for name in ("active", "previous", "rollback", "historical"):
+                (paths[name] / "website/app/data").symlink_to(shared_data)
+
+            def tree_record(path, kind):
+                for element in path.rglob("*"):
+                    if element.is_symlink():
+                        raise ValueError(f"Onveilig object in finalisatieboom: {element}")
+                return {"path": str(path), "kind": kind, "bytes": 1, "fingerprint": [1, 2, 3]}
+
+            def read_json(path):
+                if path.name == "journal.json":
+                    return {"previous": "previous"}
+                if path.name == "last_backup.json":
+                    return {"package": str(paths["rollback"])}
+                return json.loads(path.read_text()) if path.name == "release.json" else {}
+
+            self.linux.core.current.return_value = paths["active"]
+            self.linux._same_identity.side_effect = lambda a, b: a["release_id"] == b["release_id"]
+            def read_identity(path):
+                if path == baseline:
+                    raise ValueError("Release mist integrale pakketidentiteit")
+                return identities[path]
+
+            self.linux.release_identity.side_effect = read_identity
+            self.linux._tree_record.side_effect = tree_record
+            self.linux._release_record.side_effect = lambda path: identities[path] | tree_record(path, "release")
+            sealed = [
+                {"path": str(packages / (letter * 64)), "package_digest": letter * 64}
+                for letter in ("d", "e")
+            ]
+            inbox = [{"digest": item["package_digest"]} for item in sealed]
+            with (
+                patch.object(automatic, "root_directory"),
+                patch.object(automatic, "root_file", side_effect=Path.lstat),
+                patch.object(automatic, "root_json", side_effect=read_json),
+                patch.object(automatic, "legacy_inbox", return_value=(inbox, [])),
+                patch.object(automatic, "queue_references", return_value=set()),
+            ):
+                for unknown_digest in (False, True):
+                    with self.subTest(unknown_digest=unknown_digest):
+                        if unknown_digest:
+                            (paths["historical"] / "release.json").write_text("{}")
+                        context = automatic.live_context(self.linux, {"release": identities[paths["active"]]})
+                        context["sealed_packages"] = sealed
+                        self.linux.build_finalization_plan.return_value = {}
+                        plan = automatic.planned_cleanup(self.linux, context, {}, self.inventory,
+                                                         datetime.now(timezone.utc))
+                        candidates = self.linux.build_finalization_plan.call_args.args[0]
+                        expected_releases = ["shared", "retired"] if unknown_digest else ["retired"]
+                        self.assertCountEqual([item["release_id"] for item in candidates["releases"]],
+                                              expected_releases)
+                        self.assertEqual(candidates["sealed_packages"], [] if unknown_digest else sealed[1:])
+                        self.assertEqual(candidates["inbox"], [] if unknown_digest else inbox[1:])
+                        self.assertIn(str(paths["historical"] / "website/app/data"), " ".join(plan["retained"]))
+                def read_malformed_identity(path):
+                    if path == paths["shared"]:
+                        raise AttributeError("releasemanifest bevat een lijst")
+                    return read_identity(path)
+
+                self.linux.release_identity.side_effect = read_malformed_identity
+                context = automatic.live_context(self.linux, {"release": identities[paths["active"]]})
+                self.assertEqual([item["release_id"] for item in context["releases"]], ["retired"])
+                self.assertIn("ongeldig historisch releasemanifest", " ".join(context["ignored"]))
+                self.assertTrue((paths["historical"] / "website/app/data").is_symlink())
+                self.assertEqual(sentinel.read_text(), "behouden")
+                paths["rollback"].rename(releases / "renamed")
+                with self.assertRaises(FileNotFoundError):
+                    automatic.live_context(self.linux, {"release": identities[paths["active"]]})
 
     def test_nonexact_or_referenced_build_cache_cannot_reach_mutation(self):
         invocation = ["docker", "buildx", "prune", "--force", "--filter",

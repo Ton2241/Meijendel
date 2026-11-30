@@ -26,6 +26,7 @@ ROOT_STATE_SCHEMA = "vwgm-release-finalization-state-v1"
 PROOF_NAME = r"\d{4}-\d{2}-\d{2}--[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.json"
 PROOF_TEMP = rf"\.{PROOF_NAME}\.\d+\.[a-f0-9]{{16}}\.tmp"
 DAY_PROOF_SCHEMA = "vwgm-backup-chain-proof-v2"
+RELEASE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 HEX_DIGEST = re.compile(r"[a-f0-9]{64}")
 CACHE_ID = re.compile(r"[a-z0-9]{6,128}")
 
@@ -227,6 +228,43 @@ def legacy_inbox(linux):
     return records, ignored
 
 
+def rollback_release_path(linux, releases):
+    backup = root_json(linux.CONTROL / "production/last_backup.json")
+    package = Path(backup.get("package") or "")
+    if package.parent != releases or not RELEASE_NAME.fullmatch(package.name):
+        raise ValueError("De rollbackrelease uit last_backup.json is niet aantoonbaar begrensd")
+    return package
+
+
+def release_identity(linux, path):
+    root_directory(path)
+    root_file(path / "release.json")
+    identity = linux.release_identity(path)
+    if identity["release_id"] != path.name:
+        raise ValueError(f"Release-ID wijkt af van het beheerde pad: {path}")
+    return dict(identity, path=str(path))
+
+
+def retained_release_digests(linux, path):
+    # This metadata can protect a package, never make it eligible for deletion.
+    try:
+        manifest = root_json(path / "release.json")
+        if (isinstance(manifest, dict) and manifest.get("schema") == "meijendel-integral-release-v1"
+                and manifest.get("release_id") == path.name):
+            digest = manifest.get("gateway_package_sha256")
+            if isinstance(digest, str) and HEX_DIGEST.fullmatch(digest):
+                return {digest}
+            if ("gateway_package_sha256" not in manifest and manifest.get("legacy") is True
+                    and manifest.get("mode") == "production" and re.fullmatch(r"legacy-[a-f0-9]{12}", path.name)):
+                baseline = path / "legacy.json"
+                root_file(baseline)
+                if manifest.get("files") == {baseline.name: linux.core.sha(baseline)}:
+                    return set()
+    except (ValueError, FileNotFoundError):
+        pass
+    return {None}
+
+
 def live_context(linux, state):
     root = linux.CONTROL / "production"
     releases = root / "releases"
@@ -240,20 +278,17 @@ def live_context(linux, state):
     if not journal.get("activated_at") and state.get("adopted") is True:
         journal = dict(journal, activated_at=state["activated_at"])
     previous_name = journal.get("previous")
-    if not isinstance(previous_name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", previous_name):
+    if not isinstance(previous_name, str) or not RELEASE_NAME.fullmatch(previous_name):
         raise ValueError("Productiejournal mist de directe voorganger")
     previous_path = releases / previous_name
     if active_path == previous_path:
         raise ValueError("Geen eenduidige vorige release")
 
-    records = {}
-    for path in sorted(releases.iterdir()):
-        root_directory(path)
-        root_file(path / "release.json")
-        records[path] = linux._release_record(path)
-    if active_path not in records or previous_path not in records:
-        raise ValueError("Actieve release of directe voorganger ontbreekt")
-    active = records[active_path]
+    rollback_path = rollback_release_path(linux, releases)
+    protected = {
+        path: release_identity(linux, path) for path in dict.fromkeys((active_path, previous_path, rollback_path))
+    }
+    active = protected[active_path]
     if not linux._same_identity(active, state["release"]):
         raise ValueError("Finalisatiestatus hoort niet bij de gevonden actieve release")
     for name, commit in active["commits"].items():
@@ -265,6 +300,23 @@ def live_context(linux, state):
     if linux.core.current(root) != active_path:
         raise ValueError("Actieve release wijzigde tijdens de rooktest")
 
+    records, ignored, retained_digests = [], [], set()
+    for path in sorted(releases.iterdir()):
+        if path in protected:
+            continue
+        try:
+            if not RELEASE_NAME.fullmatch(path.name):
+                raise ValueError("onbekende releasenaam")
+            record = linux._tree_record(path, "release")
+            try:
+                identity = release_identity(linux, path)
+            except (AttributeError, KeyError, TypeError) as error:
+                raise ValueError("ongeldig historisch releasemanifest") from error
+            records.append(record | identity)
+        except (ValueError, FileNotFoundError) as error:
+            ignored.append(f"historische release behouden: {path} ({error})")
+            retained_digests.update(retained_release_digests(linux, path))
+
     sealed, staging = [], []
     for path in sorted(packages.iterdir()):
         if re.fullmatch(r"\.receive-[a-z0-9_]{8}", path.name):
@@ -273,26 +325,14 @@ def live_context(linux, state):
             sealed.append(linux._sealed_record(path))
         else:
             raise ValueError("Onbekend object in beheerde pakketopslag")
-    inbox, ignored = legacy_inbox(linux)
+    inbox, ignored_inbox = legacy_inbox(linux)
     return {
-        "active": active, "previous": records[previous_path], "journal": journal,
-        "health": root_json(root / "health.json"), "releases": list(records.values()),
-        "sealed_packages": sealed, "staging": staging, "inbox": inbox, "ignored": ignored,
+        "active": active, "previous": protected[previous_path], "rollback": protected[rollback_path],
+        "journal": journal, "health": root_json(root / "health.json"), "releases": records,
+        "sealed_packages": sealed, "staging": staging, "inbox": inbox,
+        "ignored": ignored + ignored_inbox, "retained_release_digests": retained_digests,
         "free_bytes": shutil.disk_usage(linux.CONTROL).free,
     }
-
-
-def protected_release(linux, context):
-    backup_path = linux.CONTROL / "production/last_backup.json"
-    backup = root_json(backup_path)
-    package = Path(backup.get("package") or "")
-    if (package.parent != linux.CONTROL / "production/releases"
-            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", package.name)):
-        raise ValueError("De rollbackrelease uit last_backup.json is niet aantoonbaar begrensd")
-    for release in context["releases"]:
-        if release["path"] == str(package):
-            return release
-    raise ValueError("De integrale rollbackrelease ontbreekt in de inventaris")
 
 
 def queue_references(linux, now):
@@ -321,20 +361,20 @@ def queue_references(linux, now):
 
 
 def planned_cleanup(linux, context, proof, observed, now):
-    rollback = protected_release(linux, context)
-    protected = queue_references(linux, now) | {
-        rollback["package_digest"], context["active"]["package_digest"], context["previous"]["package_digest"],
+    retained_digests = context.get("retained_release_digests", set())
+    protected = queue_references(linux, now) | (retained_digests - {None}) | {
+        context[name]["package_digest"] for name in ("active", "previous", "rollback")
     }
     # Only packages with a release history here demonstrably belong to this
-    # retention policy. A sealed candidate that has never run may still be work.
+    # retention policy. Keep the package stores if that inventory is incomplete.
     historical = {release["package_digest"] for release in context["releases"]} - protected
-    scoped = dict(context)
-    scoped["releases"] = [item for item in context["releases"]
-                          if item["path"] != rollback["path"] and
-                          (item["package_digest"] not in protected
-                           or item["path"] in (context["active"]["path"], context["previous"]["path"]))]
-    scoped["sealed_packages"] = [item for item in context["sealed_packages"] if item["package_digest"] in historical]
-    scoped["inbox"] = [item for item in context["inbox"] if item["digest"] in historical]
+    deletable_digests = historical if None not in retained_digests else set()
+    scoped = dict(
+        context,
+        releases=[item for item in context["releases"] if item["package_digest"] not in protected],
+        sealed_packages=[item for item in context["sealed_packages"] if item["package_digest"] in deletable_digests],
+        inbox=[item for item in context["inbox"] if item["digest"] in deletable_digests],
+    )
     # A cache with any known child still has a reference. Keep it for a later
     # inventory where that reference can be shown to have disappeared.
     referenced = {parent for item in observed["build_cache"] for parent in item["Parents"]}
@@ -345,6 +385,8 @@ def planned_cleanup(linux, context, proof, observed, now):
     plan["retained"] = context.get("ignored", []) + [
         f"verzegeld pakket zonder lokale uitrolhistorie: {path}" for path in retained
     ]
+    if None in retained_digests:
+        plan["retained"].append("verzegelde pakketten en inboxarchieven behouden: historische identiteit onbekend")
     return plan
 
 
