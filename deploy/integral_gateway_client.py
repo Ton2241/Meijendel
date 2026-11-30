@@ -292,7 +292,8 @@ def managed_execute(prepared,stage,target,key,out,repos):
  evidence=out/'managed-preflight.json'
  if stage=='receive':
   with archive.open('rb') as source:
-   command=f'meijendel-receive {commit} {digest} {size}'
+   entry='vwg-m-component-receive' if prepared.get('website_component') else 'meijendel-receive'
+   command=f'{entry} {commit} {digest} {size}'
    result=run([*ssh,command],stdin=source,stdout=subprocess.PIPE,text=True)
   response=json.loads(result.stdout)
  else:
@@ -305,7 +306,8 @@ def managed_execute(prepared,stage,target,key,out,repos):
   core.atomic_json(evidence,response)
   print('MEIJENDEL_PAKKET_VERZEGELD='+digest,flush=True)
  else:
-  run([*ssh,f'meijendel-apply {commit} {digest}'],stdin=subprocess.DEVNULL)
+  entry='vwg-m-component-apply' if prepared.get('website_component') else 'meijendel-apply'
+  run([*ssh,f'{entry} {commit} {digest}'],stdin=subprocess.DEVNULL)
 
 
 def managed_finalization(prepared,stage,target,key):

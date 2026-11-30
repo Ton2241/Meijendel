@@ -569,3 +569,34 @@ class WebsiteComponentContract(unittest.TestCase):
    self.assertEqual((active/entry).read_bytes(),baseline[entry])
    self.assertEqual(linux.jsonfile(out/'receipt.json')['commits'],commits|{'VWG_M':'d'*40})
    self.assertEqual(linux.core.current(root),active)
+
+
+class WebsiteComponentIngressContract(unittest.TestCase):
+ def test_component_entry_requires_policy_and_has_only_two_stages(self):
+  from unittest.mock import patch
+  with patch.object(linux,'secure_file') as secure:
+   self.assertEqual(linux.queue_stage('receive-component-queued'),('receive',True))
+   self.assertEqual(linux.queue_stage('apply-component-queued'),('apply',True))
+   self.assertEqual(secure.call_count,2)
+  with patch.object(linux,'secure_file',side_effect=FileNotFoundError):
+   with self.assertRaises(FileNotFoundError):
+    linux.queue_stage('receive-component-queued')
+
+ def test_component_ingress_rejects_integral_package_before_extraction(self):
+  import tarfile,io
+  with tempfile.TemporaryDirectory() as directory:
+   folder=Path(directory)
+   archive=folder/'integral.tar.gz'
+   with tarfile.open(archive,'w:gz') as out:
+    item=tarfile.TarInfo('presentation.json');item.size=2
+    out.addfile(item,io.BytesIO(b'{}'))
+   with self.assertRaisesRegex(ValueError,'uitsluitend een websitecomponent'):
+    linux.unpack_release(archive,folder/'verified','a'*40,component_only=True)
+   self.assertFalse((folder/'verified').exists())
+
+ def test_component_entry_checks_the_root_sealed_kind(self):
+  with tempfile.TemporaryDirectory() as directory:
+   folder=Path(directory)
+   for content in ({'schema':linux.PRESENTATION_SCHEMA},{'schema':linux.COMPONENT_SCHEMA}):
+    linux.core.atomic_json(folder/'presentation.json',content)
+    self.assertEqual(linux.is_website_component(folder),content['schema']==linux.COMPONENT_SCHEMA)

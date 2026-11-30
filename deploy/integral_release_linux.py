@@ -780,11 +780,19 @@ def assemble_website_component(archive,base,commit):
   component_migrations(h,payload,migrations)
 
 
-def unpack_release(archive,base,commit):
+def is_website_component(base):
+ marker=base/'presentation.json'
+ if marker.is_symlink():raise ValueError('Symbolische koppeling in pakkettype')
+ return marker.is_file() and jsonfile(marker).get('schema')==COMPONENT_SCHEMA
+
+
+def unpack_release(archive,base,commit,*,component_only=False):
  with tempfile.TemporaryDirectory(prefix='.release-',dir=base.parent) as scratch:
   candidate=Path(scratch)/'verified'
   if is_component_archive(archive):
    assemble_website_component(archive,candidate,commit)
+  elif component_only:
+   raise ValueError('Deze ingang aanvaardt uitsluitend een websitecomponent')
   elif is_presentation_archive(archive):
    assemble_presentation(archive,candidate,commit)
   else:
@@ -858,8 +866,9 @@ def production_preflight(receipt,manifest,*,root_owned=True):
              commits=receipt['commits'],production_commits=commits)
 
 
-def receive_release(commit,digest,size,source):
- if not 0<size<=MAX_RECEIVE_BYTES:raise ValueError('Pakketgrootte valt buiten de ontvangstgrens')
+def receive_release(commit,digest,size,source,*,component_only=False):
+ limit=PRESENTATION_LIMIT+1024**2 if component_only else MAX_RECEIVE_BYTES
+ if not 0<size<=limit:raise ValueError('Pakketgrootte valt buiten de ontvangstgrens')
  queue_check('check',digest)
  package_root=root_directory(CONTROL/'packages',0o700)
  active=current_release_identity(required=False)
@@ -869,6 +878,8 @@ def receive_release(commit,digest,size,source):
  sealed=package_root/digest
  if sealed.exists() or sealed.is_symlink():
   base,receipt,manifest=freeze(commit,digest,allow_inbox=False)
+  if component_only and not is_website_component(base):
+   raise ValueError('Deze ingang aanvaardt uitsluitend een websitecomponent')
   check_production_release('apply',base,receipt,manifest)
   response=jsonfile(base/'preflight.json')
   if response.get('archive_sha256')!=digest or response.get('archive_bytes')!=size:
@@ -883,7 +894,8 @@ def receive_release(commit,digest,size,source):
  with tempfile.TemporaryDirectory(prefix='.receive-',dir=package_root) as scratch:
   scratch=Path(scratch);archive=scratch/'archive';base=scratch/'verified'
   receive_archive(archive,size,digest,source)
-  unpack_release(archive,base,commit)
+  if component_only:unpack_release(archive,base,commit,component_only=True)
+  else:unpack_release(archive,base,commit)
   if shutil.disk_usage(package_root).free<MIN_FINALIZED_FREE_BYTES:
    raise RuntimeError('Na uitpakken blijft minder dan 36 GiB vrij')
   allowed={'payload','receipt.json','presentation.json'} if (base/'presentation.json').is_file() else {'payload','receipt.json'}
@@ -925,6 +937,9 @@ def global_lock():
 
 def queue_stage(stage):
  required=QUEUE_POLICY.exists() or QUEUE_POLICY.is_symlink()
+ if stage in ('receive-component-queued','apply-component-queued'):
+  secure_file(QUEUE_POLICY)
+  return stage.removesuffix('-component-queued'),True
  if stage in ('apply-queued','receive-queued','finalize-plan-queued','finalize-queued','adopt-finalization-queued'):
   secure_file(QUEUE_POLICY)
   return stage.removesuffix('-queued'),True
@@ -1827,13 +1842,14 @@ def main():
  def upload_expired(signum,frame):raise RuntimeError('Ontvangsttermijn voor Meijendel-pakket is verlopen')
  for signum in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP):signal.signal(signum,interrupted)
  parser=argparse.ArgumentParser(description=__doc__)
- parser.add_argument('stage',choices=['preflight','rehearse','apply','apply-queued','receive-queued','finalize-plan-queued','finalize-queued','adopt-finalization-queued','rollback','cleanup','recover'])
+ parser.add_argument('stage',choices=['preflight','rehearse','apply','apply-queued','receive-queued','apply-component-queued','receive-component-queued','finalize-plan-queued','finalize-queued','adopt-finalization-queued','rollback','cleanup','recover'])
  parser.add_argument('commit');parser.add_argument('sha256');parser.add_argument('byte_count',nargs='?');a=parser.parse_args()
  layout(a.commit,True)
  if os.geteuid()!=0:raise SystemExit('Alleen via de gesloten root-gateway')
  secure_file(Path(__file__));secure_file(INSTALL/'integral_release.py')
  if not re.fullmatch('[0-9a-f]{64}',a.sha256):raise ValueError('Exacte pakkethash vereist')
  requested=a.stage
+ component_only=requested in ('apply-component-queued','receive-component-queued')
  a.stage,queued=queue_stage(requested)
  size=None
  if a.stage=='receive':
@@ -1846,7 +1862,7 @@ def main():
    raise ValueError('Wachtrijbeleid is gewijzigd; begin opnieuw')
   if a.stage=='receive':
    signal.signal(signal.SIGALRM,upload_expired);signal.alarm(RECEIVE_TIMEOUT)
-   try:response=receive_release(a.commit,a.sha256,size,sys.stdin.buffer)
+   try:response=receive_release(a.commit,a.sha256,size,sys.stdin.buffer,component_only=component_only)
    finally:signal.alarm(0)
    print(json.dumps(response));return
   if queued and a.stage=='finalize-plan':
@@ -1884,6 +1900,8 @@ def main():
   managed_preflight=a.stage=='preflight' and (QUEUE_POLICY.exists() or QUEUE_POLICY.is_symlink())
   if managed_preflight:secure_file(QUEUE_POLICY)
   base,receipt,m=freeze(a.commit,a.sha256,allow_inbox=not (queued or managed_preflight))
+  if component_only and not is_website_component(base):
+   raise ValueError('Deze ingang aanvaardt uitsluitend een websitecomponent')
   if a.stage=='preflight':
    if base.name==NDFF_PACKAGE:
     h=LinuxHooks(jsonfile(CONTROL/'production/private/settings.json'))
