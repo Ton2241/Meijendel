@@ -1,6 +1,6 @@
 # Bronregister ecologische gegevens Meijendel
 
-**Stand: 24 november 2026.**
+**Stand: 3 december 2026.**
 
 **Opslagwijziging van 23 oktober 2026.** De 32.353 openbare NDFF-moswaarnemingen uit 1940–2025 en 28.643 openbare NDFF-korstmoswaarnemingen uit 1936–2025 zijn als volledige bronregels naar `Meijendel.mossen_waarneming` en `Meijendel.korstmossen_waarneming` verhuisd. Op dat moment bleven 749.834 openbare regels in `ndff_open_waarneming`. Een smal register verbindt de 810.830 unieke openbare identiteiten met precies één fysieke tabel; het bewaart geen tweede volledige waarneming. De vroegere ID-only-tabellen `ndff_mossen` en `ndff_korstmossen` zijn verwijderd. De afzonderlijke BLWG-formulieren en hun resultaten, de bestaande PQ-kwalificaties en de afgeschermde exacte geometrieën zijn behouden. Dit was een opslagverbetering, geen nieuwe bron of bewijs voor extra trends.
 
@@ -854,6 +854,8 @@ Deze bronnen zijn gevonden, maar nog niet toegelaten. De genoemde aantallen hebb
 **Statistische betekenis en beperking.** Bruikbaar voor populatiegenetische context. Jaar, locatie en relatie met bestaande RAVON-waarnemingen moeten eerst worden vastgesteld.
 
 ### 3.11. Alleen context of nog een onderzoeksaanwijzing
+
+**Natuurlijk Veilig duinen, 3 december 2026.** Kandidaat voor een verklarende kustlaag. Rijkswaterstaat ontsluit gegevens per Jarkusraai. De Deltares-memo van 8 juni 2021 beschrijft vijf gegevensgroepen: zeereepdynamiek en hoogte in 2008, 2013 en 2017, beheerstrategie vóór en na de jaren negentig en in 2017, jaarlijkse suppleties in 1960–2017 en jaarlijks duinvolume in 1964–2017. Langs de Hollandse kust liggen de raaien gemiddeld circa 250 meter uiteen. De kaarten kunnen helpen om de zeereep rond de aanleg van de Meijendelse kerven in 2013/2014 en 2014/2015 te duiden. Voor Meijendel zijn het aantal gedekte raaien, de vulling per periode, overlap met de AHN- en uitvoeringsgegevens en de gebruiksrechten per kaartlaag nog niet vastgesteld. In deze taak zijn nul records uit deze bron toegevoegd aan Meijendel of Meijendel_bronnen. Bronnen [Rijkswaterstaat, Data Natuurlijk Veilig](https://waterinfo-extra.rws.nl/projecten/lijst-projecten/natuurlijk-veilig/natuurlijk-veilig/data/) en [Deltares, Natuurlijk Veilig duinen](https://waterinfo-extra.rws.nl/publish/pages/156513/natuurlijk-veilig-duinen-metadata.pdf).
 
 **Twee-spintmijt:** 573 mijten uit 2015–2017 op 18 genummerde locaties. Zonder vertaling van `MEY1–18` naar werkelijke locaties blijft dit een kandidaat voor `Meijendel_bronnen`.
 
