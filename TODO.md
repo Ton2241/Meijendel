@@ -1164,6 +1164,13 @@ in iCloud **Agenda**.
 - Zoek voor de 41 droge-duinvegetatieplots de oorspronkelijke plotcodes,
   coördinaten en opnametabellen. De publicatiekaart en LVD-selectie zijn daarvoor
   onvoldoende.
+  Ton heeft op **4 december 2026** via een webformulier contact opgenomen met
+  Stephan Hennekens (WUR) over de Meijendel-reeks van Boerboom in de
+  Alterra-inventaris 2002/2003: projectcode, oorspronkelijke of Turboveg-nummers,
+  coördinaten met stelsel, opnamejaren en de vindplaats van het Boerboom-archief.
+  **Controleer op 14 januari 2027 om 09.00 uur** (iCloud **Agenda**) of er antwoord
+  is. Beoordeel zo nodig of een rappel zinvol is; niet automatisch versturen.
+  Zie [het bronregister](docs/MEIJENDEL_BRONREGISTER.md) voor de kandidaatbronnen.
 - Behandel 13.169 LVD-resultaten met exacte of waarschijnlijke provinciale
   PQ-overlap niet als onafhankelijke tweede waarneming. Mogelijke NDFF-overlap
   blijft zichtbaar, maar vormt zonder gedeelde bron-ID geen automatische

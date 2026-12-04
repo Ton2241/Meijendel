@@ -1,6 +1,6 @@
 # Bronregister ecologische gegevens Meijendel
 
-**Stand: 3 december 2026.**
+**Stand: 4 december 2026.**
 
 **Opslagwijziging van 23 oktober 2026.** De 32.353 openbare NDFF-moswaarnemingen uit 1940–2025 en 28.643 openbare NDFF-korstmoswaarnemingen uit 1936–2025 zijn als volledige bronregels naar `Meijendel.mossen_waarneming` en `Meijendel.korstmossen_waarneming` verhuisd. Op dat moment bleven 749.834 openbare regels in `ndff_open_waarneming`. Een smal register verbindt de 810.830 unieke openbare identiteiten met precies één fysieke tabel; het bewaart geen tweede volledige waarneming. De vroegere ID-only-tabellen `ndff_mossen` en `ndff_korstmossen` zijn verwijderd. De afzonderlijke BLWG-formulieren en hun resultaten, de bestaande PQ-kwalificaties en de afgeschermde exacte geometrieën zijn behouden. Dit was een opslagverbetering, geen nieuwe bron of bewijs voor extra trends.
 
@@ -787,11 +787,17 @@ Deze bronnen zijn gevonden, maar nog niet toegelaten. De genoemde aantallen hebb
 
 **Eigenaar of uitgever.** Historische Meijendel-onderzoekers; later ontsloten via Wageningen University & Research
 
-**Omvang en periode.** 41 vaste vegetatieplots, aangelegd in 1952–1953 en gemiddeld ongeveer iedere vier jaar herhaald
+**Omvang en periode.** Van der Hagen e.a. (2023, p. 3) melden 68 in 1952–1953 aangelegde permanente proefvlakken in noordelijk Meijendel. Hun selectie van droge duinen omvat 41 vlakken en 479 opnamen uit 1953–2012. De opnamen werden gemiddeld ongeveer iedere vier jaar herhaald. De omvang van de volledige reeks per proefvlak is nog niet vastgesteld.
 
 **Mogelijke meerwaarde.** Potentieel zeer waardevolle langjarige vegetatiereeks voor successie, begrazing en verandering van grijs duin
 
-**Belangrijkste controle vóór opname.** De publicatiekaart toont de 41 punten in Helmduinen, Kijfhoek en Bierlap, maar zonder koppelbare plotcodes. De toegelaten LVD-opnamen leverden geen betrouwbare vertaling op naar deze 41 plots. Oorspronkelijke plotcodes, opnamen en locaties blijven daarom noodzakelijk.
+**Belangrijkste controle vóór opname.** Figuur 1 bij [Van der Hagen e.a. (2023)](https://research.wur.nl/en/publications/the-role-of-livestock-grazing-in-long-term-vegetation-changes-in-/) toont de droge-duinselectie in Helmduinen, Kijfhoek en Bierlap zonder koppelbare proefvlakcodes. Bijlage I vat vegetatieovergangen samen. De oorspronkelijke veldkaarten of een ruimtelijk herleidbare kruistabel zijn nodig voor een koppeling per proefvlak.
+
+**Historisch PQ 35.** [Holland’s Duinen 59, tabel 3, p. 17](https://www.dunea.nl/duinen/-/media/bestanden/duinen/hollands-duinen/hollandsduinen-nummer-59-dunea.pdf#page=19) beschrijft tien opnamen van hetzelfde Duin-Berkenbosproefvlak in 1955–1981, waarvan negen vóór 1981. De tabel geeft laagbedekking en een selectie van soorten. Ligging, vlakgrenzen en aansluiting op een provinciaal PQ zijn in deze bron niet vastgesteld. De reeks blijft historische context en krijgt geen provinciale code of database-invoer.
+
+**Andere historische selectie.** [De Bonte e.a. (1999), pp. 60–63](https://spicosa-inline.databases.eucc-d.de/files/documents/00000511_C5.059-68.pdf) beschrijven 19 vaste proefvlakken met opnamen in 1952–1995 en tonen genummerde uitkomsten voor twee soorten uit 1990 en 1995. Een kruistabel naar de oorspronkelijke veldvlakcodes of de provinciale codes ontbreekt. De selecties van 19 en 41 en de 54 uit de rapporttitel van De Bonte (1998) blijven afzonderlijk beschreven zolang de overlap niet per proefvlak vaststaat.
+
+**Levende database gecontroleerd op 4 december 2026.** De provinciale reeks omvat 254 PQ’s, 2.007 opnamen en 53.122 taxonregels uit 1981–2025. De 644 LVD-opnamen die als secundair bronmateriaal in de PQ-tabellen staan, dateren uit 1981–2015. De 303 LVD-opnamen uit 1959–1980 hebben coördinaten en een WKT-vlak, maar in de huidige export geen blijvende proefvlakcode. De WKT-vlakken variëren van 100 m² tot 25 km² en leveren geen bewijs voor de veldbegrenzing. Bij vergelijking met de vroegste provinciale opname per PQ liggen negen LVD-opnamen op maximaal 5 m van een provinciale positie en 36 op maximaal 50 m. De controle over alle provinciale opnameposities geeft respectievelijk negen en 37. Geen relatie is als hetzelfde proefvlak bewezen.
 
 #### 3.4. [Neuropteren van Meijendel](https://repository.naturalis.nl/pub/317242)
 
@@ -1040,6 +1046,12 @@ Het doel is niet zoveel mogelijk regels importeren, maar per bron de kortste rou
 **Aquatische reeks: methode en locatiestructuur gereconstrueerd.** De zeven monsterpuntcodes, vijf benoemde wateren en negentien standaard- of afwijkende methodeperioden uit 1974–1975 staan in `Meijendel_bronnen`. Een betrouwbare digitale watercodekaart en een gecontroleerde soortenmatrix ontbreken nog. Daarom zijn geen waarnemingsregels naar `Meijendel` gepromoveerd. De aanvullende waterwantsen, waterkevers, libellen, neuropteren en zweefvliegen blijven kandidaat totdat datum en locatie per waarneming vaststaan.
 
 **Droge-duinvegetatieplots: onderzocht, nog niet lokaliseerbaar per plot.** De kaart in het proefschrift is visueel gecontroleerd en toont 41 punten in Helmduinen, Kijfhoek en Bierlap, maar geen koppelbare plotcodes. Ook de LVD-selectie levert geen betrouwbare vertaling. De reeks blijft kandidaat totdat de oorspronkelijke plotkaart en opnametabellen zijn gevonden.
+
+**4 december 2026: landelijke PQ-inventaris van Alterra, kandidaatbron.** [Smits et al. (2001), Stratiotes 22, pp. 29–30 en figuur 2](https://natuurtijdschriften.nl/pub/1011194/STRAT2001022001003.pdf#page=5), noemen de reeks van Jan Boerboom in Meijendel. De figuur toont velden voor onder meer projectcode, proefvlaknummer, X/Y en opnamejaren. De uitgegeven inventaris is Smits, Hennekens en Schaminée, *Honderd jaar op de knieën. Permanente quadraten in Nederland – een inventarisatie van tijdreeksen*, v1.0, Alterra (2002; uitgegeven in 2003). De inventaris beschrijft ook reeksen waarvan de opnamen destijds niet in de LVD zaten, zie [Schatten voor de natuur, sectie Permanente kwadraten](https://www.synbiosys.alterra.nl/LVD2/doc/schattenvoordenatuur.pdf#page=31). De Meijendel-regels zelf zijn niet ingezien; bij de gerichte controle op titel en auteur is de inventaris niet als apart Zotero-item gevonden.
+
+**Boerboom-archief en vervolgpublicaties, kandidaatbronnen.** [Schatten voor de natuur, sectie Persoonlijke archieven](https://www.synbiosys.alterra.nl/LVD2/doc/schattenvoordenatuur.pdf#page=27), vermeldt twee in Wageningen teruggevonden dozen ‘Boerboom’ en betrekt die op zijn permanente kwadraten. Huidige vindplaats, inventarisnummer en inhoud zijn niet bevestigd. [Holland’s Duinen 83, pp. 29–30](https://edepot.wur.nl/643027#page=13), verwijst naar De Bonte (1998), *De vegetatie-ontwikkeling in Meijendel beschreven aan de hand van 54 Permanente Quadraten* (Rapport DZH, 37 pp., tien bijlagen) en Lammers (2015), *The effect of large grazers on vegetation succession in dry dunes* (Wageningen UR, NCP-70424). De rapporten zelf zijn niet ingezien. De aantallen 52 aangelegde kwadraten, 54 in de rapporttitel en 41 in de gepubliceerde selectie zijn geen bewijs dat dezelfde vlakken zijn bedoeld.
+
+**Eerstvolgende controle.** Ton heeft op 4 december 2026 de Meijendel-uitsnede van de Alterra-inventaris en de vindplaats van het Boerboom-archief al bij Stephan Hennekens (WUR) nagevraagd. De antwoordcontrole staat op 14 januari 2027 om 09.00 uur in Agenda. Vergelijk bij ontvangst de vroegste provinciale positie en de volledige locatiegeschiedenis met de oorspronkelijke vlakcode, kaart, afmetingen en heropnamedata. Beoordeel daarnaast de meetmethode en mogelijke dubbeltellingen. De provinciale controle van 4 januari 2027 blijft afzonderlijk gepland.
 
 ### Fase 3 — reeds bekende bronhouders en contextdatasets
 
