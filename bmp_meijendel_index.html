@@ -1414,7 +1414,8 @@ function refreshMsiMeta(){
   S.msiAllYears=S.msiSource==="gam"?(S.allYears||[]):[...new Set((data||[]).map(r=>Number(r.jaar)).filter(Boolean))].sort((a,b)=>a-b);
   if(!getMsiGroupByCode(S.msiGroep))S.msiGroep=null;
   if(S.msiAllYears.length){
-    const defaultStart=S.msiAllYears.find(y=>y>=MSI_DEFAULT_START_YEAR)??S.msiAllYears[0];
+    const startYear=S.msiSource==="trim_alles"?S.msiAllYears[0]:MSI_DEFAULT_START_YEAR;
+    const defaultStart=S.msiAllYears.find(y=>y>=startYear)??S.msiAllYears[0];
     S.msiYearRange={van:defaultStart,tot:S.msiAllYears[S.msiAllYears.length-1]};
   }else S.msiYearRange={van:null,tot:null};
 }
@@ -2880,9 +2881,12 @@ function renderMsiPanel(){
     return p;
   }
   if(S.msiSource==="trim_alles"){
-    p.appendChild(el("p",{}, "TRIM-index van het totale aantal BMP-territoria. Het gemiddelde van de eerste vijf jaar is per periode 100."));
+    const firstEstimate=getTableRows("trim_alles").find(row=>row.index!=null);
+    const bridgeNote=firstEstimate?.brugmethode==="1981_1983_naar_1984_1986"
+      ?" Brugjaren 1981–1983 en 1984–1986. "+firstEstimate.jaar+" = 100.":"";
+    p.appendChild(el("p",{}, "TRIM-index van het totale aantal BMP-territoria."+bridgeNote));
     if(S.msiAllYears.length){
-      p.appendChild(renderMsiPeriod(S.msiAllYears));
+      p.appendChild(renderMsiPeriod(S.msiAllYears,S.msiAllYears[0]));
       p.appendChild(el("div",{className:"chart-wrap",id:"msiChart"}));
       const unavailable=[...new Set(getTableRows("trim_alles")
         .filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot&&row.index==null)
@@ -2894,7 +2898,7 @@ function renderMsiPanel(){
     return p;
   }
   if(S.msiSource==="gam"){p.appendChild(renderCsvUploadRow("GAM-voorspellingen",{loaded:!!S.voorspData,text:S.voorspData?`${S.voorspData.length} rijen geladen`:"gam_voorspellingen_per_groep.csv"},data=>processMsiCSV(data,"voorsp")));p.appendChild(renderCsvUploadRow("GAM-interpretatie",{loaded:!!S.interpData,text:S.interpData?`${S.interpData.length} rijen geladen`:"gam_interpretatie_per_groep.csv"},data=>processMsiCSV(data,"interp")));}else{p.appendChild(renderCsvUploadRow("TRIM Meijendel",{loaded:!!S.trimMsiData,text:S.trimMsiData?`${S.trimMsiData.length} rijen geladen`:"msi_per_groep_per_jaar.csv"},data=>processMsiCSV(data,"trim_msi")));p.appendChild(renderCsvUploadRow("TRIM trendoverzicht",{loaded:!!S.trimMsiTrendData,text:S.trimMsiTrendData?`${S.trimMsiTrendData.length} rijen geladen`:"trendoverzicht_msi_groepen.csv"},data=>processMsiCSV(data,"trim_trend")));p.appendChild(renderCsvUploadRow("TRIM-GAM Meijendel",{loaded:!!S.trimGamPredData,text:S.trimGamPredData?`${S.trimGamPredData.length} rijen geladen`:"gam_voorspellingen_msi_groepen.csv"},data=>processMsiCSV(data,"trim_gam_pred")));p.appendChild(renderCsvUploadRow("TRIM-GAM Landelijk",{loaded:!!S.landelijkGamPredData,text:S.landelijkGamPredData?`${S.landelijkGamPredData.length} rijen geladen`:"gam_voorspellingen_landelijk_msi_groepen.csv"},data=>processMsiCSV(data,"landelijk_gam_pred")));}const activeData=getActiveMsiData();if(!activeData){p.appendChild(el("p",{className:"empty-msg"},S.msiSource==="trim"?"Laad minimaal het TRIM-bestand om de grafiek te tonen.":"Laad eerst de gegevens om de dichtheid per km2 te tonen."));p.appendChild(renderMsiMethodInfo());return p;}if(isFunctionalGroup(S.msiGroep))p.appendChild(renderMsiFunctionalMode());if(S.msiAllYears.length)p.appendChild(renderMsiPeriod(S.msiAllYears));const densityDescription=isFunctionalGroup(S.msiGroep)&&S.functionalMode==="gewogen"?"Gewogen dichtheid = territoria × lidmaatschapsgewicht per km²":"Werkelijke dichtheid = territoria per km²";p.appendChild(el("p",{style:{fontSize:"12px",color:"#9ca3af",marginBottom:"12px"}},S.msiSource==="trim"?"Blauw = Volledige MSI · groen = Robuuste MSI · beschrijvende geometrische gemiddelden van TRIM-soortindices":densityDescription));p.appendChild(el("div",{className:"chart-wrap",id:"msiChart"}));if(S.msiSource==="trim")p.appendChild(renderTrimGroupAvailability());p.appendChild(renderMsiSpeciesBox(groepNaam));p.appendChild(renderMsiMethodInfo());return p;}
-function renderMsiPeriod(years){
+function renderMsiPeriod(years,startYear=MSI_DEFAULT_START_YEAR){
   const period=el("div",{style:{
     marginBottom:"16px", padding:"12px", background:"#f9fafb",
     border:"1px solid #e5e7eb", borderRadius:"8px"
@@ -2919,7 +2923,7 @@ function renderMsiPeriod(years){
   }
   row.appendChild(el("button",{className:"reset-btn",onClick:()=>{
     S.msiYearRange={
-      van:years.find(year=>year>=MSI_DEFAULT_START_YEAR)??years[0],
+      van:years.find(year=>year>=startYear)??years[0],
       tot:years[years.length-1]
     };
     render();
@@ -3025,13 +3029,12 @@ function renderMsiChartNow(){
   }
   if(S.msiSource==="trim_alles"){
     const rows=getTableRows("trim_alles").filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot);
-    const periods=[...new Set(rows.filter(row=>row.index!=null).map(row=>row.periode))];
     renderSimpleChart("msiChart",{
       labels:rows.map(row=>String(row.jaar)),
-      datasets:periods.map(period=>({
-        label:period.replace("-", "–"), data:rows.map(row=>row.periode===period?row.index:null),
-        color:period.startsWith("1958")?"#1d4ed8":"#15803d", showPoints:true, bold:true
-      })),
+      datasets:[{
+        label:"TRIM", data:rows.map(row=>row.index),
+        color:"#15803d", showPoints:true, bold:true
+      }],
       yTitle:"TRIM-index", yDecimals:1, yMinZero:true, breakAtGaps:true
     });
     return;

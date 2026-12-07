@@ -369,5 +369,6 @@ dezelfde gecontroleerde SQL-gebonden cache als de overige dashboarddata.
 Gebruik voor `browser_root` de opnieuw gegenereerde JSON met haar manifest.
 De grafiek steunt op twee aparte TRIM-modellen op BMP-territoriumtotalen
 per kavel en jaar, met de bestaande oppervlaktecorrectie en Natura
-2000-selectie. De vijf kalenderjaren vanaf 1958 en vanaf 1984 vormen de
-afzonderlijke referenties. De groepsreeks heeft geen intervalvrijgave.
+2000-selectie. De bestaande beschrijvende TRIM-MSI-brug schaalt het tweede
+model met de verhouding tussen de gemiddelde indices in 1981–1983 en
+1984–1986. De doorlopende reeks is 100 in 1958 en heeft geen intervalvrijgave.

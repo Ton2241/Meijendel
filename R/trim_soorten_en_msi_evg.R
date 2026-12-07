@@ -534,18 +534,46 @@ build_all_bmp_trim <- function(tbls) {
     estimates <- index(fit$model)
     years <- fit$year_map$jaar[match(estimates$time, fit$year_map$trim_year)]
     values <- estimates$imputed[match(out$jaar, years)]
-    reference <- values[seq_len(min(5L, length(values)))]
-    if (length(reference) != 5L || any(!is.finite(reference)) || mean(reference) <= 0) {
-      out$status <- "Geen bruikbare schatting voor de vijf referentiejaren"
-      return(out)
-    }
-    out$index <- ifelse(is.finite(values), 100 * values / mean(reference), NA_real_)
+    out$index <- values
     out$status[is.finite(out$index)] <- "berekend"
     out
   })
   result <- do.call(rbind, rows)
   rownames(result) <- NULL
-  result
+  bridge_all_bmp_indices(result)
+}
+
+bridge_all_bmp_indices <- function(rows) {
+  period_input <- function(selected) {
+    part <- rows[selected & is.finite(rows$index), c("jaar", "periode", "index"), drop = FALSE]
+    if (!nrow(part) || part$index[1L] <= 0) return(NULL)
+    part$index_100 <- 100 * part$index / part$index[1L]
+    part
+  }
+  historical <- rows$jaar < 1984L
+  pre <- period_input(historical)
+  post <- period_input(!historical)
+  incomplete_bridge <- !is.null(pre) && !is.null(post) &&
+    (!all(1981:1983 %in% pre$jaar) || !all(1984:1986 %in% post$jaar))
+  bridged <- if (incomplete_bridge) {
+    result <- bridge_species_indices(pre, NULL)
+    result$bridge_method <- "onvolledige_brugjaren"
+    result$bridge_factor <- NA_real_
+    result
+  } else {
+    bridge_species_indices(pre, post)
+  }
+  rows$brugmethode <- bridged$bridge_method
+  rows$brugfactor <- bridged$bridge_factor
+  rows$index <- rep(NA_real_, nrow(rows))
+  if (!is.null(bridged$series)) {
+    at_year <- match(rows$jaar, bridged$series$jaar)
+    rows$index <- bridged$series$index_gebrugged[at_year]
+  }
+  if (identical(bridged$bridge_method, "fallback_1")) rows$index[!historical] <- NA_real_
+  rows$status[!is.finite(rows$index) & rows$status == "berekend"] <-
+    "Geen bruikbare brug naar de gezamenlijke indexschaal"
+  rows
 }
 
 trim_model_overdisp <- function(model_label) {

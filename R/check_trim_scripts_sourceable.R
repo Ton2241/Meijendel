@@ -53,4 +53,25 @@ tables <- list(
 group_totals <- trim_env$build_all_bmp_totals(tables, basis)
 stopifnot(identical(group_totals$count_adjusted, c(16, 0, NA_real_, NA_real_, 9, NA_real_)))
 
+windows <- data.frame(
+  jaar = c(1958L, 1959L, 1981:1988, 2026L),
+  periode = rep(c("1958-1983", "1984-2026"), c(5, 6)),
+  index = c(100, NA, 115, 120, 125, 150, 100, 50, 80, 90, 200),
+  status = "berekend"
+)
+bridged <- trim_env$bridge_all_bmp_indices(windows)
+stopifnot(
+  identical(bridged$jaar, windows$jaar),
+  identical(bridged$brugmethode, rep("1981_1983_naar_1984_1986", nrow(windows))),
+  isTRUE(all.equal(bridged$index, c(100, NA, 115, 120, 125, 180, 120, 60, 96, 108, 240)))
+)
+
+windows$index[windows$jaar == 1985L] <- NA_real_
+missing_anchor <- trim_env$bridge_all_bmp_indices(windows)
+stopifnot(
+  all(missing_anchor$brugmethode == "onvolledige_brugjaren"),
+  all(is.na(missing_anchor$index[missing_anchor$jaar >= 1984L])),
+  missing_anchor$index[1L] == 100
+)
+
 cat("OK: beide TRIM-scripts zijn sourcebaar zonder analyse of bestandswrites.\n")
