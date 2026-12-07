@@ -106,7 +106,11 @@ Bron:
 - eventueel ook `gam_interpretatie_msi_groepen.csv`
 
 In het groepsmenu staan onder meer `Alles`, `Lijsten`, `Habitattypen` en `Ecologische Vogelgroepen`.
-`Alles` gebruikt alle soorten.
+Bij **Alles** staan **Dichtheid per km²**, **TRIM** en **TRIM-MSI**. TRIM
+schat de ontwikkeling van het totale aantal BMP-territoria, opgeteld over
+de soorten per kavel en jaar. De perioden 1958–1983 en 1984–2026 hebben elk
+een eigen referentie. Het gemiddelde van de eerste vijf jaar is 100. TRIM-MSI
+toont het geometrische gemiddelde van de beschikbare TRIM-soortindices.
 Onder `Lijsten` staan `Rode Lijst`, `Oranje Lijst`, `Rode en Oranjelijst` en `Vogelrichtlijn`.
 De `Oranje Lijst` wordt afgeleid uit `soort_richtlijn` met `richtlijn_id = 6`.
 De `Vogelrichtlijn` wordt afgeleid uit `soort_richtlijn` met `richtlijn_id = 7`.

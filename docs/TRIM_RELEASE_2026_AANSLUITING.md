@@ -359,3 +359,15 @@ gewone TRIM-periodes en beschrijvende GAM-banden worden onder hun eigen
 naam getoond. De lokale dashboardkopie en controlebestanden staan in de
 geregistreerde T7-proef trim-dashboard-2026-20261120. VPS-publicatie is
 een afzonderlijk besluit.
+
+
+## TRIM voor Alles
+
+Het dashboard krijgt de afzonderlijke groeps-TRIM uit `trim_alles` in
+`bmp_meijendel_data.json`. De browsergenerator berekent de reeks uit
+dezelfde gecontroleerde SQL-gebonden cache als de overige dashboarddata.
+Gebruik voor `browser_root` de opnieuw gegenereerde JSON met haar manifest.
+De grafiek steunt op twee aparte TRIM-modellen op BMP-territoriumtotalen
+per kavel en jaar, met de bestaande oppervlaktecorrectie en Natura
+2000-selectie. De vijf kalenderjaren vanaf 1958 en vanaf 1984 vormen de
+afzonderlijke referenties. De groepsreeks heeft geen intervalvrijgave.

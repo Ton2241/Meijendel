@@ -30,4 +30,27 @@ source_without_execution <- function(path, main_name) {
 source_without_execution(file.path(repo, "R", "trim_soorten_en_msi_evg.R"), "trim_main")
 source_without_execution(file.path(repo, "R", "trim_sandra_soorten_en_msi_evg.R"), "trim_sandra_main")
 
+trim_env <- new.env()
+trim_env$commandArgs <- function(...) paste0("--file=", file.path(repo, "R", "trim_soorten_en_msi_evg.R"))
+sys.source(file.path(repo, "R", "trim_soorten_en_msi_evg.R"), envir = trim_env)
+basis <- data.frame(
+  plot_id = 1:6, jaar = 2026L, kavel_nummer = c("1", "2", "3", "4", "4-5", "6"),
+  oppervlakte_factor = c(2, 1, 1, 1, 1, 1)
+)
+counts <- data.frame(
+  plot_id = c(1L, 1L, 2L, 4L, 5L, 6L), jaar = 2026L,
+  soort_id = c(1L, 2L, 1L, 1L, 2L, 1L),
+  territoria = c(3, 5, 0, 4, 9, 8), bron_id = c(1L, 1L, 1L, 1L, 1L, 2L)
+)
+tables <- list(
+  territoria = counts,
+  bronnen = data.frame(id = 1:2, code = c("sovon_m", "meeuwen_literatuur")),
+  sovon_bmp_plotjaar = data.frame(
+    plot_id = c(4L, 5L), jaar = 2026L,
+    beoordelingsstatus = c("formeel_afgekeurd", "te_beoordelen")
+  )
+)
+group_totals <- trim_env$build_all_bmp_totals(tables, basis)
+stopifnot(identical(group_totals$count_adjusted, c(16, 0, NA_real_, NA_real_, 9, NA_real_)))
+
 cat("OK: beide TRIM-scripts zijn sourcebaar zonder analyse of bestandswrites.\n")

@@ -117,6 +117,10 @@ for (table_name in names(required_columns)) {
   }
 }
 
+trim_env <- new.env()
+sys.source(file.path(script_dir, "trim_soorten_en_msi_evg.R"), envir = trim_env)
+tables$trim_alles <- trim_env$build_all_bmp_trim(tables)
+
 payload <- list(
   format = "meijendel-dashboard-data-v1",
   sql_sha256 = manifest[["sql_sha256"]],

@@ -57,6 +57,8 @@ Rscript -e '
   tables$plots <- data.frame(plot_id=1L, plot_naam="Kavel 1", kavel_nummer="1", in_gebruik=1L)
   tables$plot_analyse_scope <- data.frame(scope_code="meijendel_natura2000", plot_id=1L, in_scope=1L, reden="test", besluitdatum="2026-01-01")
   tables$soorten <- data.frame(id=1L, euring_code=1L, soort_naam="Testvogel", engelse_naam="Test bird")
+  tables$bronnen <- data.frame(id=1L, code="sovon_m")
+  tables$plot_jaar_oppervlak <- data.frame(plot_id=1L, jaar=2025L, oppervlakte_km2=1)
   tables$territoria <- data.frame(plot_id=1L, soort_id=1L, jaar=2025L, territoria=3, bron_id=1L)
   saveRDS(list(
     format="meijendel-shiny-cache-v1",
@@ -104,7 +106,7 @@ Rscript "$ROOT/R/build_dashboard_browser_data.R" \
 grep -Fqx 'format=meijendel-dashboard-data-manifest-v1' "$output_manifest"
 grep -Fqx "sql_sha256=$sql_hash" "$output_manifest"
 grep -Fqx 'parser_version=13' "$output_manifest"
-grep -Fqx 'table_count=35' "$output_manifest"
+grep -Fqx 'table_count=36' "$output_manifest"
 expected_hash="$(awk -F= '$1=="dashboard_data_sha256"{print $2}' "$output_manifest")"
 [[ "$(shasum -a 256 "$output" | awk '{print $1}')" == "$expected_hash" ]] || {
   echo "FOUT: dashboardhash wijkt af van manifest." >&2
@@ -116,6 +118,9 @@ node -e '
   const data=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
   if(data.format!=="meijendel-dashboard-data-v1")throw new Error("verkeerd dataformaat");
   if(data.tables.territoria.rows[0][3]!==3)throw new Error("territoria ontbreekt");
+  const direct=data.tables.trim_alles;
+  if(!direct?.columns.includes("status") || direct.rows.length!==68)throw new Error("TRIM Alles mist kalenderjaren of modelstatus");
+  if(direct.rows.some(row=>row[direct.columns.indexOf("index")]!==null))throw new Error("TRIM Alles schat uit één telling");
   if(Object.hasOwn(data.tables,"sql_path"))throw new Error("sql_path mag niet worden gepubliceerd");
 ' "$output"
 

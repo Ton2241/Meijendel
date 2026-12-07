@@ -481,6 +481,73 @@ fit_trim_model <- function(df) {
   )
 }
 
+build_all_bmp_totals <- function(tbls, basis) {
+  key <- function(plot, year) paste(plot, year, sep = ":")
+  basis_key <- key(basis$plot_id, basis$jaar)
+  counts <- tbls$territoria
+  source <- tbls$bronnen$code[match(counts$bron_id, tbls$bronnen$id)]
+  counts <- counts[source %in% c("sovon_m", "jrvslg_m") &
+    key(counts$plot_id, counts$jaar) %in% basis_key, , drop = FALSE]
+  counts$plotjaar_geteld <- rep(TRUE, nrow(counts))
+  counts <- apply_territory_observation_gate(counts, tbls$bronnen, tbls$sovon_bmp_plotjaar)
+  pending <- counts$beoordelingsstatus %in% "te_beoordelen"
+  owner_approved <- counts$jaar == 2026L &
+    basis$kavel_nummer[match(key(counts$plot_id, counts$jaar), basis_key)] %in% c("4-5", "105")
+  incomplete <- pending & !owner_approved
+  accepted <- counts[counts$geteld & !incomplete, , drop = FALSE]
+  if (anyDuplicated(accepted[, c("plot_id", "jaar", "soort_id")])) {
+    stop("BMP-totaal bevat dubbele kavel-jaar-soortregels.", call. = FALSE)
+  }
+  totals <- tapply(accepted$count_raw, key(accepted$plot_id, accepted$jaar), sum)
+  basis$count_adjusted <- rep(NA_real_, nrow(basis))
+  if (length(totals)) basis$count_adjusted <- as.numeric(totals[basis_key])
+  basis$count_adjusted <- basis$count_adjusted * basis$oppervlakte_factor
+  basis$geteld <- is.finite(basis$count_adjusted)
+  basis
+}
+
+build_all_bmp_trim <- function(tbls) {
+  tbls <- apply_meijendel_plot_scope(tbls, meijendel_out_of_scope_from_env())
+  tbls$plots$kavel_nummer <- normalize_kavel_nummer(tbls$plots$kavel_nummer)
+  end_year <- max(c(1984L, as.integer(tbls$territoria$jaar)), na.rm = TRUE)
+  periods <- resolve_trim_periods(end_year)
+  area <- tbls$plot_jaar_oppervlak
+  has_area <- any(area$jaar >= 1958L & area$jaar <= end_year &
+    is.finite(area$oppervlakte_km2) & area$oppervlakte_km2 > 0, na.rm = TRUE)
+  basis <- if (has_area) build_all_bmp_totals(tbls, prepare_analysis_basis(tbls, end_year))
+  rows <- lapply(periods[c("pre", "post")], function(period) {
+    part <- basis[basis$jaar %in% period$years, , drop = FALSE]
+    fit <- if (is.null(part)) {
+      list(model = NULL, config = NA_character_, error = "geen geldige kaveloppervlakte")
+    } else {
+      fit_trim_model(part)
+    }
+    out <- data.frame(
+      jaar = period$years, periode = period$label, index = NA_real_,
+      model = fit$config, status = "Geen schatting voor dit jaar",
+      stringsAsFactors = FALSE
+    )
+    if (is.null(fit$model)) {
+      out$status <- paste("Geen TRIM-model:", fit$error)
+      return(out)
+    }
+    estimates <- index(fit$model)
+    years <- fit$year_map$jaar[match(estimates$time, fit$year_map$trim_year)]
+    values <- estimates$imputed[match(out$jaar, years)]
+    reference <- values[seq_len(min(5L, length(values)))]
+    if (length(reference) != 5L || any(!is.finite(reference)) || mean(reference) <= 0) {
+      out$status <- "Geen bruikbare schatting voor de vijf referentiejaren"
+      return(out)
+    }
+    out$index <- ifelse(is.finite(values), 100 * values / mean(reference), NA_real_)
+    out$status[is.finite(out$index)] <- "berekend"
+    out
+  })
+  result <- do.call(rbind, rows)
+  rownames(result) <- NULL
+  result
+}
+
 trim_model_overdisp <- function(model_label) {
   model_label %in% c("model3_overdisp", "model3_overdisp_serialcor")
 }
