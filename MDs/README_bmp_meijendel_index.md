@@ -106,7 +106,12 @@ Bron:
 - eventueel ook `gam_interpretatie_msi_groepen.csv`
 
 In het groepsmenu staan onder meer `Alles`, `Lijsten`, `Habitattypen` en `Ecologische Vogelgroepen`.
-Bij **Alles** staan **Dichtheid per km²**, **TRIM** en **TRIM-MSI**. TRIM
+Bij **Alles** staan **Dichtheid per km²**, **Soorten**, **TRIM** en **TRIM-MSI**.
+**Soorten** toont per jaar het aantal soorten met minstens één geteld
+BMP-territorium. De lijn volgt de historische kavels 1a t/m 17a vanaf 1958.
+De staven lopen vanaf 1973 en tellen iedere soort in de gezamenlijke
+kavels één keer, inclusief de soorten uit de historische kavels.
+TRIM
 schat de ontwikkeling van het totale aantal BMP-territoria, opgeteld over
 de soorten per kavel en jaar. De perioden 1958–1983 en 1984–2026 zijn
 verbonden via de brugjaren 1981–1983 en 1984–1986, zoals in de bestaande

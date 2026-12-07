@@ -379,3 +379,13 @@ met haar eigen beschrijvende band. Voor de landelijke lijn vanaf 1990
 is een TRIM-fit op landelijke BMP-A-territoriumtotalen per telgebied
 en jaar nodig. De bestaande landelijke bestanden zijn MSI's op basis
 van soortindices en voeden alleen de TRIM-MSI-weergave.
+
+
+### Soortenaantallen voor Alles
+
+Dezelfde browserdataset bevat `soorten_alles` met per jaar het aantal
+unieke BMP-soorten met een positief territorium. De lijn gebruikt de
+vaste historische kavelset vanaf 1958. Het totaal vanaf 1973 is de unie
+van de soorten uit alle kavels binnen de analysescope, inclusief de
+historische kavelset. Gebruik bij de release de browserdataset en het
+manifest uit dezelfde gecontroleerde cache.

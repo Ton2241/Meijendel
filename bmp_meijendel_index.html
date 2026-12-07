@@ -66,6 +66,7 @@ summary::-webkit-details-marker{display:none}
 .chart-legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px;margin-bottom:4px}
 .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#4b5563}
 .legend-line{width:18px;height:0;border-top:3px solid #000;border-radius:999px}
+.legend-bar{width:12px;height:12px;border-radius:2px}
 .legend-dashed{border-top-style:dashed}
 .chart-frame{fill:#ffffff;stroke:#e5e7eb;stroke-width:1}
 .spinner{text-align:center;padding:80px 0;color:#6b7280}
@@ -205,7 +206,7 @@ summary::-webkit-details-marker{display:none}
 <script>
 const COLORS=["#2ecc71","#3498db","#e67e22","#9b59b6","#e74c3c","#1abc9c","#f39c12","#16a085","#8e44ad","#d35400","#27ae60","#c0392b"];
 const SVG_NS="http://www.w3.org/2000/svg";
-const SVG_TAGS=new Set(["svg","line","text","polyline","circle","rect","polygon"]);
+const SVG_TAGS=new Set(["svg","line","text","polyline","circle","rect","polygon","title"]);
 const LOCAL_HTTP_PORT="3870";
 if(location.protocol==="file:"){
   const target=`http://127.0.0.1:${LOCAL_HTTP_PORT}/${encodeURIComponent(location.pathname.split("/").pop())}`;
@@ -466,6 +467,19 @@ function renderSimpleChart(containerId,config){
     svg.appendChild(el("polygon",{points:[...upperPoints,...lowerPoints].join(" "),fill:band.fill||"rgba(59,130,246,0.16)",stroke:"none"}));
   });
   datasets.forEach(ds=>{
+    if(ds.type==="bar"){
+      const barWidth=Math.min(24,innerW/labels.length*0.72);
+      ds.data.forEach((value,i)=>{
+        if(!Number.isFinite(value))return;
+        const top=yAt(value);
+        const bar=el("rect",{
+          x:xAt(i)-barWidth/2,y:top,width:barWidth,height:Math.max(0,yAt(0)-top),
+          fill:ds.color,class:"chart-bar"
+        },el("title",{},`${labels[i]} · ${ds.label} · ${value} soorten`));
+        svg.appendChild(bar);
+      });
+      return;
+    }
     const points=ds.data.map((v,i)=>typeof v==="number"&&!Number.isNaN(v)?`${xAt(i)},${yAt(v)}`:null).filter(Boolean);
     if(!points.length)return;
     if(ds.showLine!==false){
@@ -489,7 +503,9 @@ function renderSimpleChart(containerId,config){
   container.appendChild(svg);
   const legend=el("div",{className:"chart-legend"});
   datasets.forEach(ds=>legend.appendChild(el("div",{className:"legend-item"},[
-    el("span",{className:`legend-line${ds.dashed?" legend-dashed":""}`,style:{borderTopColor:ds.color||"#3498db"}}),
+    ds.type==="bar"
+      ?el("span",{className:"legend-bar",style:{backgroundColor:ds.color}})
+      :el("span",{className:`legend-line${ds.dashed?" legend-dashed":""}`,style:{borderTopColor:ds.color||"#3498db"}}),
     el("span",{},ds.label||"Reeks")
   ])));
   container.appendChild(legend);
@@ -805,6 +821,7 @@ function processWinterPilotCSV(data,type){
 }
 function getActiveMsiData(){
   if(S.msiSource==="trim_alles")return getTableRows("trim_alles");
+  if(S.msiSource==="soorten_alles")return getTableRows("soorten_alles");
   return S.msiSource==="trim"?(S.trimGamPredData||S.trimMsiData):S.main;
 }
 function normKey(v){return String(v??"").trim().toLowerCase();}
@@ -1414,7 +1431,7 @@ function refreshMsiMeta(){
   S.msiAllYears=S.msiSource==="gam"?(S.allYears||[]):[...new Set((data||[]).map(r=>Number(r.jaar)).filter(Boolean))].sort((a,b)=>a-b);
   if(!getMsiGroupByCode(S.msiGroep))S.msiGroep=null;
   if(S.msiAllYears.length){
-    const startYear=S.msiSource==="trim_alles"?S.msiAllYears[0]:MSI_DEFAULT_START_YEAR;
+    const startYear=["trim_alles","soorten_alles"].includes(S.msiSource)?S.msiAllYears[0]:MSI_DEFAULT_START_YEAR;
     const defaultStart=S.msiAllYears.find(y=>y>=startYear)??S.msiAllYears[0];
     S.msiYearRange={van:defaultStart,tot:S.msiAllYears[S.msiAllYears.length-1]};
   }else S.msiYearRange={van:null,tot:null};
@@ -2095,7 +2112,7 @@ function render(){
   app.appendChild(main);
   if(S.status==="ok"&&S.activeTab==="trend")setTimeout(renderTrendChart,0);
   if(S.status==="ok"&&S.activeTab==="winter")setTimeout(renderWinterChart,0);
-  if(S.activeTab==="msi"&&S.msiGroep!=null&&!S.msiGroupIndex&&((S.msiSource==="gam"&&S.voorspData)||(S.msiSource==="trim"&&(S.trimGamPredData||S.trimMsiData))||(S.msiSource==="trim_alles"&&S.msiAllYears.length)))setTimeout(renderMsiChartNow,0);
+  if(S.activeTab==="msi"&&S.msiGroep!=null&&!S.msiGroupIndex&&((S.msiSource==="gam"&&S.voorspData)||(S.msiSource==="trim"&&(S.trimGamPredData||S.trimMsiData))||(["trim_alles","soorten_alles"].includes(S.msiSource)&&S.msiAllYears.length)))setTimeout(renderMsiChartNow,0);
 }
 function renderHeader(){const h=el("div",{className:"header"});h.appendChild(el("div",{},[el("h1",{},"OVERZICHTSPANEEL"),el("p",{},"Vogeldata Meijendel")]));if(S.status==="ok"){const lbl=el("label",{className:"btn-file"});lbl.appendChild(document.createTextNode("Nieuw bestand"));const inp=el("input",{type:"file",accept:".sql",style:{display:"none"}});inp.addEventListener("change",e=>loadFile(e.target.files[0]));lbl.appendChild(inp);h.appendChild(lbl);}return h;}
 function renderIdle(){const d=el("div",{className:"idle"});d.appendChild(el("h2",{},"De gegevens worden geladen. Dit kan even duren afhankelijk van het werkgeheugen van de server."));return d;}
@@ -2835,7 +2852,7 @@ function renderMsiPanel(){
   const groupIndex=S.trimBootstrapRelease?.group_index;
   const ecologicalGroup=getEcologischeGroepen().find(group=>String(group.code)===String(S.msiGroep));
   const hasGroupIndex=Boolean(groupIndex&&ecologicalGroup&&ecologicalGroup.code>=100&&ecologicalGroup.code<=900);
-  if((S.msiGroupIndex&&!hasGroupIndex)||(S.msiSource==="trim_alles"&&!isAllesGroep(S.msiGroep))){
+  if((S.msiGroupIndex&&!hasGroupIndex)||(["trim_alles","soorten_alles"].includes(S.msiSource)&&!isAllesGroep(S.msiGroep))){
     S.msiGroupIndex=false;
     S.msiSource="gam";
     refreshMsiMeta();
@@ -2847,7 +2864,7 @@ function renderMsiPanel(){
   }
 
   const choices=[["gam","Dichtheid per km²"]];
-  if(isAllesGroep(S.msiGroep))choices.push(["trim_alles","TRIM"]);
+  if(isAllesGroep(S.msiGroep))choices.push(["soorten_alles","Soorten"],["trim_alles","TRIM"]);
   choices.push(["trim",isAllesGroep(S.msiGroep)?"TRIM-MSI":"TRIM"]);
   if(hasGroupIndex)choices.push(["aantalsindex","Aantalsindex"]);
   const selectedView=S.msiGroupIndex?"aantalsindex":S.msiSource;
@@ -2878,6 +2895,16 @@ function renderMsiPanel(){
       `Aantalsindex — ${ecologicalGroup.titel||ecologicalGroup.naam}`,
       `${groupIndex.root}/${name}?${query}`
     ));
+    return p;
+  }
+  if(S.msiSource==="soorten_alles"){
+    p.appendChild(el("p",{},"Getelde soorten met minstens één territorium. Vanaf 1973 tellen de staven ook de soorten uit de kavels 1a t/m 17a mee."));
+    if(S.msiAllYears.length){
+      p.appendChild(renderMsiPeriod(S.msiAllYears,S.msiAllYears[0]));
+      p.appendChild(el("div",{className:"chart-wrap",id:"msiChart"}));
+    }else{
+      p.appendChild(el("p",{className:"empty-msg"},"Geen jaarlijkse soortenaantallen in deze dashboardbron."));
+    }
     return p;
   }
   if(S.msiSource==="trim_alles"){
@@ -3044,6 +3071,18 @@ function renderMsiChartNow(){
       {label:"Robuuste MSI",data:years.map(y=>robustMap.get(y)??null),color:"#15803d",showPoints:true,bold:true}
     ],yTitle:"TRIM-MSI",yDecimals:1,yMinZero:true,breakAtGaps:true});
     renderTrimGamComparisonChart();
+    return;
+  }
+  if(S.msiSource==="soorten_alles"){
+    const rows=getTableRows("soorten_alles").filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot);
+    renderSimpleChart("msiChart",{
+      labels:rows.map(row=>String(row.jaar)),
+      datasets:[
+        {label:"Alle kavels",type:"bar",data:rows.map(row=>row.totaal),color:"#93c5fd"},
+        {label:"Kavels 1a t/m 17a",data:rows.map(row=>row.historische_kavels),color:"#15803d",showPoints:true,bold:true}
+      ],
+      yTitle:"Aantal soorten",yInteger:true,breakAtGaps:true
+    });
     return;
   }
   if(S.msiSource==="trim_alles"){

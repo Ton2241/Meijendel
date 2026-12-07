@@ -43,6 +43,7 @@ counts <- data.frame(
   territoria = c(3, 5, 0, 4, 9, 8), bron_id = c(1L, 1L, 1L, 1L, 1L, 2L)
 )
 tables <- list(
+  plots = unique(basis[, c("plot_id", "kavel_nummer")]),
   territoria = counts,
   bronnen = data.frame(id = 1:2, code = c("sovon_m", "meeuwen_literatuur")),
   sovon_bmp_plotjaar = data.frame(
@@ -85,6 +86,27 @@ stopifnot(
   all(smoothed$gam_upper[-10L] > smoothed$gam_fit[-10L]),
   !isTRUE(all.equal(smoothed$gam_fit, gam_input$index)),
   all(is.na(trim_env$fit_all_bmp_gam(gam_input[1:3, ])$gam_fit))
+)
+
+richness_tables <- list(
+  plots = data.frame(plot_id = 1:4, kavel_nummer = c("M1a", "M17a", "M22", "M66")),
+  plot_analyse_scope = data.frame(scope_code = "meijendel_natura2000",
+    plot_id = 1:4, in_scope = c(1L, 1L, 1L, 0L), reden = "test"),
+  bronnen = data.frame(id = 1L, code = "sovon_m"),
+  sovon_bmp_plotjaar = tables$sovon_bmp_plotjaar[FALSE, ],
+  territoria = data.frame(
+    plot_id = c(1L, 2L, 1L, 2L, 3L, 3L, 4L, 2L),
+    jaar = c(1958L, 1958L, rep(1973L, 5), 1974L),
+    soort_id = c(1L, 2L, 1L, 1L, 1L, 2L, 3L, 1L),
+    territoria = c(1, 0, 3, 5, 1, 2, 2, 1), bron_id = 1L
+  )
+)
+richness <- trim_env$build_all_bmp_species_counts(richness_tables)
+stopifnot(
+  identical(richness$jaar, 1958:1974),
+  all(is.na(richness$totaal[richness$jaar < 1973L])),
+  identical(tail(richness$totaal, 2L), c(2L, 1L)),
+  identical(richness$historische_kavels[c(1L, 2L, 16L, 17L)], c(1L, NA_integer_, 1L, 1L))
 )
 
 cat("OK: beide TRIM-scripts zijn sourcebaar zonder analyse of bestandswrites.\n")

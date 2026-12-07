@@ -481,20 +481,43 @@ fit_trim_model <- function(df) {
   )
 }
 
+select_all_bmp_counts <- function(tbls, counts) {
+  source <- tbls$bronnen$code[match(counts$bron_id, tbls$bronnen$id)]
+  counts <- counts[source %in% c("sovon_m", "jrvslg_m"), , drop = FALSE]
+  counts$plotjaar_geteld <- rep(TRUE, nrow(counts))
+  counts <- apply_territory_observation_gate(counts, tbls$bronnen, tbls$sovon_bmp_plotjaar)
+  pending <- counts$beoordelingsstatus %in% "te_beoordelen"
+  kavel <- normalize_meijendel_kavel(tbls$plots$kavel_nummer[match(counts$plot_id, tbls$plots$plot_id)])
+  owner_approved <- counts$jaar == 2026L & kavel %in% c("M4-5", "M105")
+  counts[counts$geteld & (!pending | owner_approved), , drop = FALSE]
+}
+
+build_all_bmp_species_counts <- function(tbls) {
+  tbls <- apply_meijendel_plot_scope(tbls)
+  counts <- tbls$territoria
+  years <- seq.int(1958L, max(c(1958L, counts$jaar), na.rm = TRUE))
+  counts <- select_all_bmp_counts(tbls, counts[counts$jaar %in% years, , drop = FALSE])
+  kavel <- normalize_meijendel_kavel(tbls$plots$kavel_nummer)
+  core_plots <- tbls$plots$plot_id[kavel %in% normalize_meijendel_kavel(historische_kavels)]
+  count_species <- function(selected) {
+    by_year <- split(counts[selected, , drop = FALSE], counts$jaar[selected])
+    totals <- vapply(by_year, function(year) length(unique(year$soort_id[year$count_raw > 0])),
+      integer(1))
+    unname(totals[match(as.character(years), names(totals))])
+  }
+  data.frame(
+    jaar = years,
+    totaal = count_species(counts$jaar >= 1973L),
+    historische_kavels = count_species(counts$plot_id %in% core_plots)
+  )
+}
+
 build_all_bmp_totals <- function(tbls, basis) {
   key <- function(plot, year) paste(plot, year, sep = ":")
   basis_key <- key(basis$plot_id, basis$jaar)
   counts <- tbls$territoria
-  source <- tbls$bronnen$code[match(counts$bron_id, tbls$bronnen$id)]
-  counts <- counts[source %in% c("sovon_m", "jrvslg_m") &
-    key(counts$plot_id, counts$jaar) %in% basis_key, , drop = FALSE]
-  counts$plotjaar_geteld <- rep(TRUE, nrow(counts))
-  counts <- apply_territory_observation_gate(counts, tbls$bronnen, tbls$sovon_bmp_plotjaar)
-  pending <- counts$beoordelingsstatus %in% "te_beoordelen"
-  owner_approved <- counts$jaar == 2026L &
-    basis$kavel_nummer[match(key(counts$plot_id, counts$jaar), basis_key)] %in% c("4-5", "105")
-  incomplete <- pending & !owner_approved
-  accepted <- counts[counts$geteld & !incomplete, , drop = FALSE]
+  in_basis <- key(counts$plot_id, counts$jaar) %in% basis_key
+  accepted <- select_all_bmp_counts(tbls, counts[in_basis, , drop = FALSE])
   if (anyDuplicated(accepted[, c("plot_id", "jaar", "soort_id")])) {
     stop("BMP-totaal bevat dubbele kavel-jaar-soortregels.", call. = FALSE)
   }

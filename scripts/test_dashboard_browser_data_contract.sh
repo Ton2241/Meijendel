@@ -106,7 +106,7 @@ Rscript "$ROOT/R/build_dashboard_browser_data.R" \
 grep -Fqx 'format=meijendel-dashboard-data-manifest-v1' "$output_manifest"
 grep -Fqx "sql_sha256=$sql_hash" "$output_manifest"
 grep -Fqx 'parser_version=13' "$output_manifest"
-grep -Fqx 'table_count=36' "$output_manifest"
+grep -Fqx 'table_count=37' "$output_manifest"
 expected_hash="$(awk -F= '$1=="dashboard_data_sha256"{print $2}' "$output_manifest")"
 [[ "$(shasum -a 256 "$output" | awk '{print $1}')" == "$expected_hash" ]] || {
   echo "FOUT: dashboardhash wijkt af van manifest." >&2
@@ -121,6 +121,9 @@ node -e '
   const direct=data.tables.trim_alles;
   if(!direct?.columns.includes("status") || direct.rows.length!==68)throw new Error("TRIM Alles mist kalenderjaren of modelstatus");
   if(direct.rows.some(row=>row[direct.columns.indexOf("index")]!==null))throw new Error("TRIM Alles schat uit één telling");
+  const richness=data.tables.soorten_alles.rows;
+  if(richness.length!==68 || richness[0][0]!==1958 || richness[0][1]!==null ||
+     JSON.stringify(richness.at(-1))!==JSON.stringify([2025,1,1]))throw new Error("Soorten Alles heeft verkeerde jaardekking of telling");
   if(Object.hasOwn(data.tables,"sql_path"))throw new Error("sql_path mag niet worden gepubliceerd");
 ' "$output"
 
