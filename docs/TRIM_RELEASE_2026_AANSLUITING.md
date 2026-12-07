@@ -372,3 +372,10 @@ per kavel en jaar, met de bestaande oppervlaktecorrectie en Natura
 2000-selectie. De bestaande beschrijvende TRIM-MSI-brug schaalt het tweede
 model met de verhouding tussen de gemiddelde indices in 1981–1983 en
 1984–1986. De doorlopende reeks is 100 in 1958 en heeft geen intervalvrijgave.
+
+De browserdataset bevat ook de doorlopende GAM op de logaritme van deze
+69 jaarindices uit 1958–2026. Het dashboard toont de GAM op 1990 = 100
+met haar eigen beschrijvende band. Voor de landelijke lijn vanaf 1990
+is een TRIM-fit op landelijke BMP-A-territoriumtotalen per telgebied
+en jaar nodig. De bestaande landelijke bestanden zijn MSI's op basis
+van soortindices en voeden alleen de TRIM-MSI-weergave.

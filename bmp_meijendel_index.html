@@ -2892,6 +2892,11 @@ function renderMsiPanel(){
         .filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot&&row.index==null)
         .map(row=>row.periode.replace("-", "–")+ " · "+row.status))];
       unavailable.forEach(note=>p.appendChild(el("p",{className:"empty-msg"},note)));
+      p.appendChild(el("div",{className:"trim-gam-section"},[
+        el("h3",{},"Meijendel-TRIM GAM"),
+        el("p",{className:"msi-note"},"De beschrijvende 95%-band hoort bij de GAM-lijn. De landelijke TRIM-reeks vanaf 1990 is nog niet beschikbaar."),
+        el("div",{className:"chart-wrap",id:"trimAllesGamChart"})
+      ]));
     }else{
       p.appendChild(el("p",{className:"empty-msg"}, "Geen TRIM-reeks voor Alles in deze dashboardbron."));
     }
@@ -2999,6 +3004,20 @@ function renderTrimGamComparisonChart(){
     renderSimpleChart(containerId,{labels:years.map(String),datasets,bands:[{upper:onCalendar(cmp.meijendel.upper),lower:onCalendar(cmp.meijendel.lower),fill:"rgba(37,99,235,0.14)"}],yTitle:"TRIM-MSI",yDecimals:1,yMinZero:true,breakAtGaps:true,breakAtGaps:true});
   });
 }
+function renderTrimAllesGamChart(allRows,years){
+  const gamRows=allRows
+    .filter(row=>Number.isFinite(row.gam_fit)&&row.gam_fit>0)
+    .map(row=>({jaar:row.jaar,fit:row.gam_fit,lower:row.gam_lower,upper:row.gam_upper}));
+  const baseYear=gamRows.some(row=>row.jaar===1990)?1990:gamRows[0]?.jaar;
+  const gam=rebaseGamRows(gamRows,years,baseYear);
+  const label=baseYear?`Meijendel GAM (${baseYear}=100)`:"Meijendel GAM";
+  renderSimpleChart("trimAllesGamChart",{
+    labels:years.map(String),
+    datasets:[{label,data:gam.fit,color:"#1d4ed8",showPoints:false,bold:true}],
+    bands:[{upper:gam.upper,lower:gam.lower,fill:"rgba(37,99,235,0.14)"}],
+    yTitle:"TRIM-index (GAM)",yDecimals:1,yMinZero:true,breakAtGaps:true
+  });
+}
 function renderMsiChartNow(){
   if(S.msiGroep==null)return;
   if(S.msiSource==="trim"){
@@ -3028,7 +3047,8 @@ function renderMsiChartNow(){
     return;
   }
   if(S.msiSource==="trim_alles"){
-    const rows=getTableRows("trim_alles").filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot);
+    const allRows=getTableRows("trim_alles");
+    const rows=allRows.filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot);
     renderSimpleChart("msiChart",{
       labels:rows.map(row=>String(row.jaar)),
       datasets:[{
@@ -3037,6 +3057,7 @@ function renderMsiChartNow(){
       }],
       yTitle:"TRIM-index", yDecimals:1, yMinZero:true, breakAtGaps:true
     });
+    renderTrimAllesGamChart(allRows,rows.map(row=>row.jaar));
     return;
   }
   const data=buildActualGroupDensity(S.msiGroep,S.msiYearRange);

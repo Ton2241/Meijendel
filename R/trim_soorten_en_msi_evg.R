@@ -540,7 +540,22 @@ build_all_bmp_trim <- function(tbls) {
   })
   result <- do.call(rbind, rows)
   rownames(result) <- NULL
-  bridge_all_bmp_indices(result)
+  fit_all_bmp_gam(bridge_all_bmp_indices(result))
+}
+
+fit_all_bmp_gam <- function(rows) {
+  rows$gam_fit <- rows$gam_lower <- rows$gam_upper <- rep(NA_real_, nrow(rows))
+  valid <- is.finite(rows$index) & rows$index > 0
+  if (sum(valid) < 4L) return(rows)
+
+  data <- rows[valid, c("jaar", "index"), drop = FALSE]
+  k <- min(8L, nrow(data))
+  fit <- mgcv::gam(log(index) ~ s(jaar, k = k), data = data, method = "REML")
+  predicted <- stats::predict(fit, newdata = data, se.fit = TRUE, type = "link")
+  rows$gam_fit[valid] <- exp(predicted$fit)
+  rows$gam_lower[valid] <- exp(predicted$fit - 1.96 * predicted$se.fit)
+  rows$gam_upper[valid] <- exp(predicted$fit + 1.96 * predicted$se.fit)
+  rows
 }
 
 bridge_all_bmp_indices <- function(rows) {

@@ -74,4 +74,17 @@ stopifnot(
   missing_anchor$index[1L] == 100
 )
 
+gam_input <- data.frame(jaar = 1958:2026, index = 100 + (0:68) + 10 * sin(0:68))
+gam_input$index[10L] <- NA_real_
+smoothed <- trim_env$fit_all_bmp_gam(gam_input)
+stopifnot(
+  identical(smoothed$index, gam_input$index),
+  is.na(smoothed$gam_fit[10L]),
+  all(smoothed$gam_fit[-10L] > 0),
+  all(smoothed$gam_lower[-10L] < smoothed$gam_fit[-10L]),
+  all(smoothed$gam_upper[-10L] > smoothed$gam_fit[-10L]),
+  !isTRUE(all.equal(smoothed$gam_fit, gam_input$index)),
+  all(is.na(trim_env$fit_all_bmp_gam(gam_input[1:3, ])$gam_fit))
+)
+
 cat("OK: beide TRIM-scripts zijn sourcebaar zonder analyse of bestandswrites.\n")

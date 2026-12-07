@@ -112,6 +112,10 @@ de soorten per kavel en jaar. De perioden 1958–1983 en 1984–2026 zijn
 verbonden via de brugjaren 1981–1983 en 1984–1986, zoals in de bestaande
 TRIM-MSI-hoofdreeks. De doorlopende index is 100 in 1958. TRIM-MSI
 toont het geometrische gemiddelde van de beschikbare TRIM-soortindices.
+Onder de TRIM-index staat een gladgestreken GAM-lijn van dezelfde
+Meijendel-reeks, op de schaal 1990 = 100. De GAM-band geeft de onzekerheid
+van de gladde lijn weer. Voor de landelijke TRIM-lijn ontbreken nog
+vergelijkbare tellingen van alle BMP-soorten per telgebied en jaar.
 Onder `Lijsten` staan `Rode Lijst`, `Oranje Lijst`, `Rode en Oranjelijst` en `Vogelrichtlijn`.
 De `Oranje Lijst` wordt afgeleid uit `soort_richtlijn` met `richtlijn_id = 6`.
 De `Vogelrichtlijn` wordt afgeleid uit `soort_richtlijn` met `richtlijn_id = 7`.
