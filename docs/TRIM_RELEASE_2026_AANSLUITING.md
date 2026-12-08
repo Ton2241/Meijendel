@@ -384,7 +384,9 @@ van soortindices en voeden alleen de TRIM-MSI-weergave.
 ### Soorten en TRIM per groep
 
 Dezelfde browserdataset bevat `soorten_groepen` met per groep en jaar het aantal
-unieke BMP-soorten met een positief territorium. De lijn gebruikt de
+unieke BMP-soorten met een positief territorium. Dezelfde jaarregel bevat
+de bijbehorende soorten-ID’s per kavelbereik voor de uitklapbare lijst.
+De lijn gebruikt de
 vaste historische kavelset vanaf 1958. Het totaal vanaf 1973 is de unie
 van de soorten uit alle kavels binnen de analysescope, inclusief de
 historische kavelset. Gebruik bij de release de browserdataset en het

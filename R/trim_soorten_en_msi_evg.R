@@ -510,19 +510,26 @@ build_dashboard_bmp_richness <- function(tbls, groups) {
 }
 
 summarize_bmp_species_counts <- function(counts, years, core_plots, species_ids = NULL) {
-  count_species <- function(selected) {
+  species_by_year <- function(selected) {
     by_year <- split(counts[selected, , drop = FALSE], counts$jaar[selected])
-    totals <- vapply(by_year, function(year) {
+    species <- lapply(by_year, function(year) {
       positive <- year$count_raw > 0
       if (!is.null(species_ids)) positive <- positive & year$soort_id %in% species_ids
-      length(unique(year$soort_id[positive]))
-    }, integer(1))
-    unname(totals[match(as.character(years), names(totals))])
+      as.list(sort(unique(year$soort_id[positive])))
+    })
+    unname(species[match(as.character(years), names(species))])
+  }
+  total_species <- species_by_year(counts$jaar >= 1973L)
+  historical_species <- species_by_year(counts$plot_id %in% core_plots)
+  species_count <- function(species) {
+    ifelse(vapply(species, is.null, logical(1)), NA_integer_, lengths(species))
   }
   data.frame(
     jaar = years,
-    totaal = count_species(counts$jaar >= 1973L),
-    historische_kavels = count_species(counts$plot_id %in% core_plots)
+    totaal = species_count(total_species),
+    historische_kavels = species_count(historical_species),
+    soort_ids_totaal = I(total_species),
+    soort_ids_historisch = I(historical_species)
   )
 }
 

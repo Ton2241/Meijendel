@@ -59,6 +59,13 @@ summary::-webkit-details-marker{display:none}
 .chart-grid{stroke:#e5e7eb;stroke-width:1}
 .chart-line{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .chart-point{stroke:white;stroke-width:1.5}
+.chart-svg [role="button"]{cursor:pointer}
+.chart-svg [role="button"]:hover,.chart-svg [role="button"]:focus-visible{stroke:#1e293b;stroke-width:2}
+.group-species-details{margin-top:16px;padding:12px 16px;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb}
+.group-species-details summary{cursor:pointer;font-weight:600}
+.group-species-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:4px 20px;margin-top:8px;padding-left:22px}
+.group-species-list li{break-inside:avoid}
+
 .chart-dashed{stroke-dasharray:6 4}
 .chart-label{font:11px system-ui,sans-serif;fill:#64748b}
 .chart-title{font:12px system-ui,sans-serif;fill:#374151}
@@ -466,16 +473,32 @@ function renderSimpleChart(containerId,config){
     if(!upperPoints.length||!lowerPoints.length)return;
     svg.appendChild(el("polygon",{points:[...upperPoints,...lowerPoints].join(" "),fill:band.fill||"rgba(59,130,246,0.16)",stroke:"none"}));
   });
+  function enableSelection(mark,dataset,index,label){
+    if(!dataset.onSelect)return;
+    const select=()=>dataset.onSelect(index);
+    mark.setAttribute("role","button");
+    mark.setAttribute("tabindex","0");
+    mark.setAttribute("aria-label",label);
+    mark.addEventListener("click",select);
+    mark.addEventListener("keydown",event=>{
+      if(event.key!=="Enter"&&event.key!==" ")return;
+      event.preventDefault();
+      select();
+    });
+  }
   datasets.forEach(ds=>{
     if(ds.type==="bar"){
       const barWidth=Math.min(24,innerW/labels.length*0.72);
       ds.data.forEach((value,i)=>{
         if(!Number.isFinite(value))return;
-        const top=yAt(value);
+        const baseline=yAt(0);
+        const barHeight=Math.max(ds.onSelect?2:0,baseline-yAt(value));
+        const label=`${labels[i]} · ${ds.label} · ${value} soorten`;
         const bar=el("rect",{
-          x:xAt(i)-barWidth/2,y:top,width:barWidth,height:Math.max(0,yAt(0)-top),
+          x:xAt(i)-barWidth/2,y:baseline-barHeight,width:barWidth,height:barHeight,
           fill:ds.color,class:"chart-bar"
-        },el("title",{},`${labels[i]} · ${ds.label} · ${value} soorten`));
+        },el("title",{},label));
+        enableSelection(bar,ds,i,label);
         svg.appendChild(bar);
       });
       return;
@@ -497,7 +520,16 @@ function renderSimpleChart(containerId,config){
       for(const segment of segments)svg.appendChild(el("polyline",{points:segment.join(" "),class:`chart-line${ds.dashed?" chart-dashed":""}`,stroke:ds.color||"#3498db","stroke-width":ds.dashed ? "1.8" : (ds.bold ? "3.2" : "2.8")}));
     }
     if(ds.showPoints!==false){
-      ds.data.forEach((v,i)=>{ if(typeof v!=="number"||Number.isNaN(v))return; svg.appendChild(el("circle",{cx:xAt(i),cy:yAt(v),r:ds.pointRadius || 3.2,class:"chart-point",fill:ds.color||"#3498db"})); });
+      ds.data.forEach((value,i)=>{
+        if(!Number.isFinite(value))return;
+        const point=el("circle",{cx:xAt(i),cy:yAt(value),r:ds.pointRadius||3.2,class:"chart-point",fill:ds.color||"#3498db"});
+        if(ds.onSelect){
+          const label=`${labels[i]} · ${ds.label} · ${value} soorten`;
+          point.appendChild(el("title",{},label));
+          enableSelection(point,ds,i,label);
+        }
+        svg.appendChild(point);
+      });
     }
   });
   container.appendChild(svg);
@@ -2905,6 +2937,11 @@ function renderMsiPanel(){
     if(S.msiAllYears.length){
       p.appendChild(renderMsiPeriod(S.msiAllYears,S.msiAllYears[0]));
       p.appendChild(el("div",{className:"chart-wrap",id:"msiChart"}));
+      p.appendChild(el("p",{},"Klik op een staaf voor de soorten van alle kavels. Klik op een punt voor de soorten van kavels 1a t/m 17a."));
+      p.appendChild(el("details",{className:"group-species-details",id:"msiSpeciesDetails"},[
+        el("summary",{},"Welke soorten zijn geteld?"),
+        el("div",{id:"msiSpeciesList","aria-live":"polite"})
+      ]));
     }else{
       p.appendChild(el("p",{className:"empty-msg"},"Geen jaarlijkse soortenaantallen in deze dashboardbron."));
     }
@@ -3048,6 +3085,46 @@ function renderTrimGroepGamChart(allRows,years){
     yTitle:"TRIM-index (GAM)",yDecimals:1,yMinZero:true,breakAtGaps:true
   });
 }
+function showGroupSpeciesList(row,label,ids,open=false){
+  const details=document.getElementById("msiSpeciesDetails");
+  const content=document.getElementById("msiSpeciesList");
+  if(!details||!content)return;
+  content.replaceChildren();
+  if(!row||!Array.isArray(ids)){
+    content.appendChild(el("p",{},"Geen soortenlijst beschikbaar voor deze selectie."));
+    return;
+  }
+  content.appendChild(el("p",{},`${row.jaar} · ${label} · ${ids.length} ${ids.length===1?"soort":"soorten"}`));
+  if(ids.length){
+    const lookup=getSoortenLookup();
+    const names=ids.map(id=>lookup[String(id)]||String(id))
+      .sort((a,b)=>a.localeCompare(b,"nl",{sensitivity:"base"}));
+    content.appendChild(el("ul",{className:"group-species-list"},names.map(name=>el("li",{},name))));
+  }
+  if(open){
+    details.open=true;
+    details.querySelector("summary").scrollIntoView({block:"nearest"});
+  }
+}
+function renderGroupSpeciesChart(rows){
+  const totalLabel="Alle kavels";
+  const coreLabel="Kavels 1a t/m 17a";
+  const hasLists=rows.some(row=>Array.isArray(row.soort_ids_totaal)||Array.isArray(row.soort_ids_historisch));
+  const select=(index,label,field)=>showGroupSpeciesList(rows[index],label,rows[index][field],true);
+  renderSimpleChart("msiChart",{
+    labels:rows.map(row=>String(row.jaar)),
+    datasets:[
+      {label:totalLabel,type:"bar",data:rows.map(row=>row.totaal),color:"#93c5fd",
+       onSelect:hasLists?index=>select(index,totalLabel,"soort_ids_totaal"):null},
+      {label:coreLabel,data:rows.map(row=>row.historische_kavels),color:"#15803d",showPoints:true,bold:true,
+       onSelect:hasLists?index=>select(index,coreLabel,"soort_ids_historisch"):null}
+    ],
+    yTitle:"Aantal soorten",yInteger:true,breakAtGaps:true
+  });
+  const latest=rows.findLast(row=>Array.isArray(row.soort_ids_totaal)||Array.isArray(row.soort_ids_historisch));
+  const hasTotal=Array.isArray(latest?.soort_ids_totaal);
+  showGroupSpeciesList(latest,hasTotal?totalLabel:coreLabel,hasTotal?latest.soort_ids_totaal:latest?.soort_ids_historisch);
+}
 function renderMsiChartNow(){
   if(S.msiGroep==null)return;
   if(S.msiSource==="trim"){
@@ -3078,14 +3155,7 @@ function renderMsiChartNow(){
   }
   if(S.msiSource==="soorten_groep"){
     const rows=getGroupYearRows("soorten_groepen").filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot);
-    renderSimpleChart("msiChart",{
-      labels:rows.map(row=>String(row.jaar)),
-      datasets:[
-        {label:"Alle kavels",type:"bar",data:rows.map(row=>row.totaal),color:"#93c5fd"},
-        {label:"Kavels 1a t/m 17a",data:rows.map(row=>row.historische_kavels),color:"#15803d",showPoints:true,bold:true}
-      ],
-      yTitle:"Aantal soorten",yInteger:true,breakAtGaps:true
-    });
+    renderGroupSpeciesChart(rows);
     return;
   }
   if(S.msiSource==="trim_groep"){

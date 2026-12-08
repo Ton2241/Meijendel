@@ -111,6 +111,9 @@ Bij **Alles** en bij alle subgroepen staan **Dichtheid per km²**, **Soorten**, 
 BMP-territorium binnen de gekozen groep. De lijn volgt de historische kavels 1a t/m 17a vanaf 1958.
 De staven lopen vanaf 1973 en tellen iedere soort in de gezamenlijke
 kavels één keer, inclusief de soorten uit de historische kavels.
+Onder **Welke soorten zijn geteld?** staat de alfabetische lijst voor één
+jaar. Klik op een staaf voor alle kavels of op een punt voor kavels 1a t/m
+17a. Een klik opent de lijst voor het gekozen jaar en kavelbereik.
 TRIM
 schat de ontwikkeling van het totale aantal BMP-territoria, opgeteld over
 de soorten per kavel en jaar. De perioden 1958–1983 en 1984–2026 zijn

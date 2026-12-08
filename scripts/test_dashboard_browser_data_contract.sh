@@ -129,6 +129,9 @@ node -e '
     const richness=rows(data.tables.soorten_groepen).filter(row=>row.groep_code===code);
     if(richness.length!==68 || richness[0].jaar!==1958 || richness[0].totaal!==null ||
        richness.at(-1).totaal!==1 || richness.at(-1).historische_kavels!==1)throw new Error("Soorten heeft verkeerde jaardekking of telling");
+    if(richness[0].soort_ids_totaal!==null ||
+       JSON.stringify(richness.at(-1).soort_ids_totaal)!=="[1]" ||
+       JSON.stringify(richness.at(-1).soort_ids_historisch)!=="[1]")throw new Error("Soorten mist de precieze soortenlijsten per kavelbereik");
   }
   if(Object.hasOwn(data.tables,"sql_path"))throw new Error("sql_path mag niet worden gepubliceerd");
 ' "$output"
