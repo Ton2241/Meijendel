@@ -57,6 +57,8 @@ Rscript -e '
   tables$plots <- data.frame(plot_id=1L, plot_naam="Kavel 1", kavel_nummer="1", in_gebruik=1L)
   tables$plot_analyse_scope <- data.frame(scope_code="meijendel_natura2000", plot_id=1L, in_scope=1L, reden="test", besluitdatum="2026-01-01")
   tables$soorten <- data.frame(id=1L, euring_code=1L, soort_naam="Testvogel", engelse_naam="Test bird")
+  tables$richtlijnen <- data.frame(id=1L, naam="RL: test")
+  tables$soort_richtlijn <- data.frame(soort_id=1L, richtlijn_id=1L)
   tables$bronnen <- data.frame(id=1L, code="sovon_m")
   tables$plot_jaar_oppervlak <- data.frame(plot_id=1L, jaar=2025L, oppervlakte_km2=1)
   tables$territoria <- data.frame(plot_id=1L, soort_id=1L, jaar=2025L, territoria=3, bron_id=1L)
@@ -118,12 +120,16 @@ node -e '
   const data=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
   if(data.format!=="meijendel-dashboard-data-v1")throw new Error("verkeerd dataformaat");
   if(data.tables.territoria.rows[0][3]!==3)throw new Error("territoria ontbreekt");
-  const direct=data.tables.trim_alles;
-  if(!direct?.columns.includes("status") || direct.rows.length!==68)throw new Error("TRIM Alles mist kalenderjaren of modelstatus");
-  if(direct.rows.some(row=>row[direct.columns.indexOf("index")]!==null))throw new Error("TRIM Alles schat uit één telling");
-  const richness=data.tables.soorten_alles.rows;
-  if(richness.length!==68 || richness[0][0]!==1958 || richness[0][1]!==null ||
-     JSON.stringify(richness.at(-1))!==JSON.stringify([2025,1,1]))throw new Error("Soorten Alles heeft verkeerde jaardekking of telling");
+  const direct=data.tables.trim_groepen;
+  const rows=table=>table.rows.map(row=>Object.fromEntries(table.columns.map((key,i)=>[key,row[i]])));
+  const trim=rows(direct);
+  for(const code of ["all","rl","rol"]){
+    const group=trim.filter(row=>row.groep_code===code);
+    if(group.length!==68 || group.some(row=>row.index!==null || !row.status))throw new Error("TRIM mist groepsjaren of schat uit één telling");
+    const richness=rows(data.tables.soorten_groepen).filter(row=>row.groep_code===code);
+    if(richness.length!==68 || richness[0].jaar!==1958 || richness[0].totaal!==null ||
+       richness.at(-1).totaal!==1 || richness.at(-1).historische_kavels!==1)throw new Error("Soorten heeft verkeerde jaardekking of telling");
+  }
   if(Object.hasOwn(data.tables,"sql_path"))throw new Error("sql_path mag niet worden gepubliceerd");
 ' "$output"
 

@@ -101,12 +101,18 @@ richness_tables <- list(
     territoria = c(1, 0, 3, 5, 1, 2, 2, 1), bron_id = 1L
   )
 )
-richness <- trim_env$build_all_bmp_species_counts(richness_tables)
+richness <- trim_env$build_dashboard_bmp_richness(richness_tables, list(all = NULL))
 stopifnot(
   identical(richness$jaar, 1958:1974),
   all(is.na(richness$totaal[richness$jaar < 1973L])),
   identical(tail(richness$totaal, 2L), c(2L, 1L)),
   identical(richness$historische_kavels[c(1L, 2L, 16L, 17L)], c(1L, NA_integer_, 1L, 1L))
+)
+
+subgroup <- trim_env$build_dashboard_bmp_richness(richness_tables, list(only_two = 2L))
+stopifnot(
+  identical(tail(subgroup$totaal, 2L), c(1L, 0L)),
+  identical(subgroup$historische_kavels[c(1L, 16L, 17L)], rep(0L, 3L))
 )
 
 cat("OK: beide TRIM-scripts zijn sourcebaar zonder analyse of bestandswrites.\n")

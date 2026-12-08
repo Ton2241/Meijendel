@@ -119,8 +119,7 @@ for (table_name in names(required_columns)) {
 
 trim_env <- new.env()
 sys.source(file.path(script_dir, "trim_soorten_en_msi_evg.R"), envir = trim_env)
-tables$trim_alles <- trim_env$build_all_bmp_trim(tables)
-tables$soorten_alles <- trim_env$build_all_bmp_species_counts(tables)
+tables <- c(tables, trim_env$build_dashboard_bmp_group_series(tables))
 
 payload <- list(
   format = "meijendel-dashboard-data-v1",

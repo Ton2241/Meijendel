@@ -409,7 +409,7 @@ count_derived_year_report_zeros <- function(df, trim_period_only = FALSE) {
   as.integer(sum(df$observatie_status == "afgeleide_jaarverslagnul", na.rm = TRUE))
 }
 
-fit_trim_model <- function(df) {
+fit_trim_model <- function(df, collect_all_attempts = TRUE) {
   prepared <- prepare_trim_period(df)
   if (!prepared$ok) {
     return(list(model = NULL, config = NA_character_, aic = NA_real_, error = prepared$reason, warnings = NA_character_, attempts = NA_character_, year_map = NULL))
@@ -458,6 +458,7 @@ fit_trim_model <- function(df) {
           year_map = prepared$year_map
         )
       }
+      if (!collect_all_attempts) break
       next
     }
     last_error <- conditionMessage(fit)
@@ -484,6 +485,7 @@ fit_trim_model <- function(df) {
 select_all_bmp_counts <- function(tbls, counts) {
   source <- tbls$bronnen$code[match(counts$bron_id, tbls$bronnen$id)]
   counts <- counts[source %in% c("sovon_m", "jrvslg_m"), , drop = FALSE]
+  if (!nrow(counts)) return(transform(counts, count_raw = numeric()))
   counts$plotjaar_geteld <- rep(TRUE, nrow(counts))
   counts <- apply_territory_observation_gate(counts, tbls$bronnen, tbls$sovon_bmp_plotjaar)
   pending <- counts$beoordelingsstatus %in% "te_beoordelen"
@@ -492,17 +494,29 @@ select_all_bmp_counts <- function(tbls, counts) {
   counts[counts$geteld & (!pending | owner_approved), , drop = FALSE]
 }
 
-build_all_bmp_species_counts <- function(tbls) {
+build_dashboard_bmp_richness <- function(tbls, groups) {
   tbls <- apply_meijendel_plot_scope(tbls)
   counts <- tbls$territoria
   years <- seq.int(1958L, max(c(1958L, counts$jaar), na.rm = TRUE))
   counts <- select_all_bmp_counts(tbls, counts[counts$jaar %in% years, , drop = FALSE])
   kavel <- normalize_meijendel_kavel(tbls$plots$kavel_nummer)
   core_plots <- tbls$plots$plot_id[kavel %in% normalize_meijendel_kavel(historische_kavels)]
+  richness <- lapply(names(groups), function(code) {
+    rows <- summarize_bmp_species_counts(counts, years, core_plots, groups[[code]])
+    rows$groep_code <- code
+    rows
+  })
+  do.call(rbind, richness)
+}
+
+summarize_bmp_species_counts <- function(counts, years, core_plots, species_ids = NULL) {
   count_species <- function(selected) {
     by_year <- split(counts[selected, , drop = FALSE], counts$jaar[selected])
-    totals <- vapply(by_year, function(year) length(unique(year$soort_id[year$count_raw > 0])),
-      integer(1))
+    totals <- vapply(by_year, function(year) {
+      positive <- year$count_raw > 0
+      if (!is.null(species_ids)) positive <- positive & year$soort_id %in% species_ids
+      length(unique(year$soort_id[positive]))
+    }, integer(1))
     unname(totals[match(as.character(years), names(totals))])
   }
   data.frame(
@@ -512,11 +526,73 @@ build_all_bmp_species_counts <- function(tbls) {
   )
 }
 
-build_all_bmp_totals <- function(tbls, basis) {
+dashboard_bmp_group_members <- function(tbls) {
+  richtlijnen <- tbls$richtlijnen
+  soorten <- tbls$soort_richtlijn
+  list_species <- function(ids) unique(soorten$soort_id[soorten$richtlijn_id %in% ids])
+  red <- list_species(richtlijnen$id[startsWith(trimws(richtlijnen$naam), "RL:") %in% TRUE])
+  orange <- list_species(6L)
+  lists <- list(rl = red, ol = orange, rol = union(red, orange), vr = list_species(7L))
+  lists <- lists[lengths(lists) > 0L]
+
+  habitats <- tbls$habitattypen
+  links <- tbls$soorten_habitattypen
+  links <- links[tolower(trimws(links$koppelingsterkte)) %in% c("sterk", "matig", "zwak"), , drop = FALSE]
+  habitat_codes <- c("2110", "2120", "2130", "2160", "2180", "2190", "3140", "6430")
+  habitat_members <- lapply(habitat_codes, function(code) {
+    matched <- startsWith(toupper(habitats$habitat_code), paste0("H", code)) %in% TRUE
+    unique(links$soort_id[links$habitattype_id %in% habitats$id[matched]])
+  })
+  names(habitat_members) <- paste0("hab:", habitat_codes)
+  habitat_members <- habitat_members[lengths(habitat_members) > 0L]
+
+  ecology <- tbls$evg_vogelgroepen$groepsnummer
+  ecology <- unique(ecology[!is.na(ecology) & ecology %% 100L == 0L])
+  ecology_links <- tbls$evg_vogel_landschapgroep
+  ecology_members <- lapply(ecology, function(code) {
+    unique(ecology_links$vogel_id[which(ecology_links$groepsnummer %/% 100L * 100L == code)])
+  })
+  names(ecology_members) <- as.character(ecology)
+
+  definitions <- tbls$functional_group_definition
+  definitions <- definitions[which(definitions$status == "approved" & definitions$group_version == "v1"), ]
+  function_links <- tbls$functional_group_membership
+  function_links <- function_links[which(function_links$binary_membership == 1L), ]
+  functional <- lapply(unique(definitions$group_code), function(code) {
+    ids <- definitions$id[definitions$group_code == code]
+    unique(function_links$soort_id[function_links$functional_group_definition_id %in% ids])
+  })
+  names(functional) <- unique(definitions$group_code)
+  c(list(all = NULL), lists, habitat_members, ecology_members, functional)
+}
+
+build_dashboard_bmp_group_series <- function(tbls) {
+  groups <- dashboard_bmp_group_members(tbls)
+  trim_tables <- apply_meijendel_plot_scope(tbls, meijendel_out_of_scope_from_env())
+  trim_tables$plots$kavel_nummer <- normalize_kavel_nummer(trim_tables$plots$kavel_nummer)
+  end_year <- max(c(1984L, as.integer(trim_tables$territoria$jaar)), na.rm = TRUE)
+  periods <- resolve_trim_periods(end_year)
+  area <- trim_tables$plot_jaar_oppervlak
+  has_area <- any(area$jaar >= 1958L & area$jaar <= end_year &
+    is.finite(area$oppervlakte_km2) & area$oppervlakte_km2 > 0, na.rm = TRUE)
+  basis <- if (has_area) prepare_analysis_basis(trim_tables, end_year)
+
+  trim <- lapply(names(groups), function(code) {
+    totals <- if (!is.null(basis)) build_all_bmp_totals(trim_tables, basis, groups[[code]])
+    rows <- fit_dashboard_bmp_trim(totals, periods)
+    rows$groep_code <- code
+    rows
+  })
+  list(soorten_groepen = build_dashboard_bmp_richness(tbls, groups),
+    trim_groepen = do.call(rbind, trim))
+}
+
+build_all_bmp_totals <- function(tbls, basis, species_ids = NULL) {
   key <- function(plot, year) paste(plot, year, sep = ":")
   basis_key <- key(basis$plot_id, basis$jaar)
   counts <- tbls$territoria
   in_basis <- key(counts$plot_id, counts$jaar) %in% basis_key
+  if (!is.null(species_ids)) in_basis <- in_basis & counts$soort_id %in% species_ids
   accepted <- select_all_bmp_counts(tbls, counts[in_basis, , drop = FALSE])
   if (anyDuplicated(accepted[, c("plot_id", "jaar", "soort_id")])) {
     stop("BMP-totaal bevat dubbele kavel-jaar-soortregels.", call. = FALSE)
@@ -529,21 +605,13 @@ build_all_bmp_totals <- function(tbls, basis) {
   basis
 }
 
-build_all_bmp_trim <- function(tbls) {
-  tbls <- apply_meijendel_plot_scope(tbls, meijendel_out_of_scope_from_env())
-  tbls$plots$kavel_nummer <- normalize_kavel_nummer(tbls$plots$kavel_nummer)
-  end_year <- max(c(1984L, as.integer(tbls$territoria$jaar)), na.rm = TRUE)
-  periods <- resolve_trim_periods(end_year)
-  area <- tbls$plot_jaar_oppervlak
-  has_area <- any(area$jaar >= 1958L & area$jaar <= end_year &
-    is.finite(area$oppervlakte_km2) & area$oppervlakte_km2 > 0, na.rm = TRUE)
-  basis <- if (has_area) build_all_bmp_totals(tbls, prepare_analysis_basis(tbls, end_year))
+fit_dashboard_bmp_trim <- function(basis, periods) {
   rows <- lapply(periods[c("pre", "post")], function(period) {
     part <- basis[basis$jaar %in% period$years, , drop = FALSE]
     fit <- if (is.null(part)) {
       list(model = NULL, config = NA_character_, error = "geen geldige kaveloppervlakte")
     } else {
-      fit_trim_model(part)
+      fit_trim_model(part, collect_all_attempts = FALSE)
     }
     out <- data.frame(
       jaar = period$years, periode = period$label, index = NA_real_,

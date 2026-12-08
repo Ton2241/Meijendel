@@ -819,9 +819,14 @@ function processWinterPilotCSV(data,type){
   }
   render();
 }
+function getGroupYearRows(table){
+  const rows=getTableRows(table);
+  if(rows.length)return rows.filter(row=>String(row.groep_code)===String(S.msiGroep));
+  return isAllesGroep(S.msiGroep)?getTableRows(table.replace("_groepen","_alles")):[];
+}
 function getActiveMsiData(){
-  if(S.msiSource==="trim_alles")return getTableRows("trim_alles");
-  if(S.msiSource==="soorten_alles")return getTableRows("soorten_alles");
+  if(S.msiSource==="trim_groep")return getGroupYearRows("trim_groepen");
+  if(S.msiSource==="soorten_groep")return getGroupYearRows("soorten_groepen");
   return S.msiSource==="trim"?(S.trimGamPredData||S.trimMsiData):S.main;
 }
 function normKey(v){return String(v??"").trim().toLowerCase();}
@@ -1414,7 +1419,7 @@ function buildLijstDensityMsi(groep100,yearRange){
 function refreshMsiMeta(){
   const data=getActiveMsiData();
   const seen=new Map();
-  if(S.msiSource==="gam"){
+  if(S.msiSource!=="trim"){
     getEcologischeGroepen().forEach(g=>seen.set(g.code,g.naam));
   }else{
     (data||[]).forEach(r=>{const k=Number(r.groep_100);if(!Number.isFinite(k))return;const naam=r.groep_titel||r.korte_beschrijving||String(k);if(!seen.has(k))seen.set(k,naam);});
@@ -1431,7 +1436,7 @@ function refreshMsiMeta(){
   S.msiAllYears=S.msiSource==="gam"?(S.allYears||[]):[...new Set((data||[]).map(r=>Number(r.jaar)).filter(Boolean))].sort((a,b)=>a-b);
   if(!getMsiGroupByCode(S.msiGroep))S.msiGroep=null;
   if(S.msiAllYears.length){
-    const startYear=["trim_alles","soorten_alles"].includes(S.msiSource)?S.msiAllYears[0]:MSI_DEFAULT_START_YEAR;
+    const startYear=["trim_groep","soorten_groep"].includes(S.msiSource)?S.msiAllYears[0]:MSI_DEFAULT_START_YEAR;
     const defaultStart=S.msiAllYears.find(y=>y>=startYear)??S.msiAllYears[0];
     S.msiYearRange={van:defaultStart,tot:S.msiAllYears[S.msiAllYears.length-1]};
   }else S.msiYearRange={van:null,tot:null};
@@ -2058,7 +2063,7 @@ function renderTrimTrendInfo(){
   return box;
 }
 function renderTrendMethodInfo(){const box=el("details",{style:{marginTop:"16px",padding:"16px",background:"#f8fafc",border:"1px solid #dbeafe",borderRadius:"12px"}});box.appendChild(el("summary",{style:{cursor:"pointer",fontWeight:"600"}},"Uitleg bij de grafiek"));box.appendChild(el("h3",{style:{fontSize:"14px",fontWeight:"600",color:"#1f2937",marginBottom:"10px"}},"Wat betekenen deze drie keuzes?"));const list=el("div",{style:{display:"grid",gap:"10px"}});[["Territoria","Dit zijn de ruwe aantallen territoria die in een jaar zijn vastgelegd."],["Dichtheid (per km²)","Dit zijn de aantallen omgerekend naar oppervlak. Zo kun je jaren of delen van Meijendel eerlijker vergelijken als plots niet even groot zijn."],["TRIM-index","Deze trendmethode gaat om met ontbrekende tellingen en de methodebreuk rond 1984. Index 100 is het eerste analysejaar vanaf het eerste positieve jaar. Per telperiode komen de schatting, standaardfout, het 95%-betrouwbaarheidsinterval en de p-waarde uit rtrim::overall(), voor zover schatbaar. De gebrugde reeks blijft beschrijvend."]].forEach(([titel,tekst])=>{const item=el("div",{style:{padding:"10px 12px",background:"white",border:"1px solid #e5e7eb",borderRadius:"10px"}});item.appendChild(el("div",{style:{fontSize:"13px",fontWeight:"600",color:"#374151",marginBottom:"4px"}},titel));item.appendChild(el("div",{style:{fontSize:"12px",color:"#6b7280",lineHeight:"1.5"}},tekst));list.appendChild(item);});box.appendChild(list);return box;}
-function renderMsiMethodInfo(){const box=el("div",{style:{marginTop:"16px",padding:"16px",background:"#f8fafc",border:"1px solid #dbeafe",borderRadius:"12px"}});box.appendChild(el("h3",{style:{fontSize:"14px",fontWeight:"600",color:"#1f2937",marginBottom:"10px"}},"Wat betekenen deze twee keuzes?"));const list=el("div",{style:{display:"grid",gap:"10px"}});[["Dichtheid per km2","Dit zijn de werkelijke aantallen territoria van alle soorten in de gekozen groep, per jaar opgeteld en gedeeld door het oppervlak van Meijendel in dat jaar."],["TRIM","De volledige MSI gebruikt alle gekoppelde soorten met een bruikbare TRIM-index. De robuuste MSI gebruikt alleen soorten met een lange of anderszins bruikbare reeks. Beide groeps-MSI’s zijn beschrijvend: de onzekerheid van de onderliggende soorten is niet doorgerekend. De 95%-band rond de Meijendel-GAM beschrijft alleen de onzekerheid van de gladde lijn en is geen volledige TRIM-onzekerheid. De landelijke MSI wordt uit landelijke soortindexen berekend en als GAM weergegeven."]].forEach(([titel,tekst])=>{const item=el("div",{style:{padding:"10px 12px",background:"white",border:"1px solid #e5e7eb",borderRadius:"10px"}});item.appendChild(el("div",{style:{fontSize:"13px",fontWeight:"600",color:"#374151",marginBottom:"4px"}},titel));item.appendChild(el("div",{style:{fontSize:"12px",color:"#6b7280",lineHeight:"1.5"}},tekst));list.appendChild(item);});box.appendChild(list);return box;}
+function renderMsiMethodInfo(){const box=el("div",{style:{marginTop:"16px",padding:"16px",background:"#f8fafc",border:"1px solid #dbeafe",borderRadius:"12px"}});box.appendChild(el("h3",{style:{fontSize:"14px",fontWeight:"600",color:"#1f2937",marginBottom:"10px"}},"Wat tonen de groepsgrafieken?"));const list=el("div",{style:{display:"grid",gap:"10px"}});[["Dichtheid per km²","Dit zijn de werkelijke aantallen territoria van alle soorten in de gekozen groep, per jaar opgeteld en gedeeld door het oppervlak van Meijendel in dat jaar."],["Soorten","Het aantal soorten van de groep met minstens één geteld territorium. Elke soort telt eenmaal per jaar."],["TRIM","De index van het totale aantal BMP-territoria van de groep. Onder de index staat de Meijendel-GAM."],["TRIM-MSI","De volledige MSI gebruikt alle gekoppelde soorten met een bruikbare TRIM-index. De robuuste MSI gebruikt alleen soorten met een lange of anderszins bruikbare reeks. Beide groeps-MSI’s zijn beschrijvend: de onzekerheid van de onderliggende soorten is niet doorgerekend. De 95%-band rond de Meijendel-GAM beschrijft alleen de onzekerheid van de gladde lijn en is geen volledige TRIM-onzekerheid. De landelijke MSI wordt uit landelijke soortindexen berekend en als GAM weergegeven."]].forEach(([titel,tekst])=>{const item=el("div",{style:{padding:"10px 12px",background:"white",border:"1px solid #e5e7eb",borderRadius:"10px"}});item.appendChild(el("div",{style:{fontSize:"13px",fontWeight:"600",color:"#374151",marginBottom:"4px"}},titel));item.appendChild(el("div",{style:{fontSize:"12px",color:"#6b7280",lineHeight:"1.5"}},tekst));list.appendChild(item);});box.appendChild(list);return box;}
 
 function renderGroupIndexFrame(title,src){
   const frame=el("iframe",{title,src,style:{display:"block",width:"100%",border:"0"}});
@@ -2112,7 +2117,7 @@ function render(){
   app.appendChild(main);
   if(S.status==="ok"&&S.activeTab==="trend")setTimeout(renderTrendChart,0);
   if(S.status==="ok"&&S.activeTab==="winter")setTimeout(renderWinterChart,0);
-  if(S.activeTab==="msi"&&S.msiGroep!=null&&!S.msiGroupIndex&&((S.msiSource==="gam"&&S.voorspData)||(S.msiSource==="trim"&&(S.trimGamPredData||S.trimMsiData))||(["trim_alles","soorten_alles"].includes(S.msiSource)&&S.msiAllYears.length)))setTimeout(renderMsiChartNow,0);
+  if(S.activeTab==="msi"&&S.msiGroep!=null&&!S.msiGroupIndex&&((S.msiSource==="gam"&&S.voorspData)||(S.msiSource==="trim"&&(S.trimGamPredData||S.trimMsiData))||(["trim_groep","soorten_groep"].includes(S.msiSource)&&S.msiAllYears.length)))setTimeout(renderMsiChartNow,0);
 }
 function renderHeader(){const h=el("div",{className:"header"});h.appendChild(el("div",{},[el("h1",{},"OVERZICHTSPANEEL"),el("p",{},"Vogeldata Meijendel")]));if(S.status==="ok"){const lbl=el("label",{className:"btn-file"});lbl.appendChild(document.createTextNode("Nieuw bestand"));const inp=el("input",{type:"file",accept:".sql",style:{display:"none"}});inp.addEventListener("change",e=>loadFile(e.target.files[0]));lbl.appendChild(inp);h.appendChild(lbl);}return h;}
 function renderIdle(){const d=el("div",{className:"idle"});d.appendChild(el("h2",{},"De gegevens worden geladen. Dit kan even duren afhankelijk van het werkgeheugen van de server."));return d;}
@@ -2852,7 +2857,7 @@ function renderMsiPanel(){
   const groupIndex=S.trimBootstrapRelease?.group_index;
   const ecologicalGroup=getEcologischeGroepen().find(group=>String(group.code)===String(S.msiGroep));
   const hasGroupIndex=Boolean(groupIndex&&ecologicalGroup&&ecologicalGroup.code>=100&&ecologicalGroup.code<=900);
-  if((S.msiGroupIndex&&!hasGroupIndex)||(["trim_alles","soorten_alles"].includes(S.msiSource)&&!isAllesGroep(S.msiGroep))){
+  if(S.msiGroupIndex&&!hasGroupIndex){
     S.msiGroupIndex=false;
     S.msiSource="gam";
     refreshMsiMeta();
@@ -2863,9 +2868,7 @@ function renderMsiPanel(){
     return p;
   }
 
-  const choices=[["gam","Dichtheid per km²"]];
-  if(isAllesGroep(S.msiGroep))choices.push(["soorten_alles","Soorten"],["trim_alles","TRIM"]);
-  choices.push(["trim",isAllesGroep(S.msiGroep)?"TRIM-MSI":"TRIM"]);
+  const choices=[["gam","Dichtheid per km²"],["soorten_groep","Soorten"],["trim_groep","TRIM"],["trim","TRIM-MSI"]];
   if(hasGroupIndex)choices.push(["aantalsindex","Aantalsindex"]);
   const selectedView=S.msiGroupIndex?"aantalsindex":S.msiSource;
   const srcTog=el("div",{className:"metric-toggle",style:{marginBottom:"16px"}});
@@ -2897,7 +2900,7 @@ function renderMsiPanel(){
     ));
     return p;
   }
-  if(S.msiSource==="soorten_alles"){
+  if(S.msiSource==="soorten_groep"){
     p.appendChild(el("p",{},"Getelde soorten met minstens één territorium. Vanaf 1973 tellen de staven ook de soorten uit de kavels 1a t/m 17a mee."));
     if(S.msiAllYears.length){
       p.appendChild(renderMsiPeriod(S.msiAllYears,S.msiAllYears[0]));
@@ -2907,25 +2910,25 @@ function renderMsiPanel(){
     }
     return p;
   }
-  if(S.msiSource==="trim_alles"){
-    const firstEstimate=getTableRows("trim_alles").find(row=>row.index!=null);
+  if(S.msiSource==="trim_groep"){
+    const firstEstimate=getGroupYearRows("trim_groepen").find(row=>row.index!=null);
     const bridgeNote=firstEstimate?.brugmethode==="1981_1983_naar_1984_1986"
       ?" Brugjaren 1981–1983 en 1984–1986. "+firstEstimate.jaar+" = 100.":"";
     p.appendChild(el("p",{}, "TRIM-index van het totale aantal BMP-territoria."+bridgeNote));
     if(S.msiAllYears.length){
       p.appendChild(renderMsiPeriod(S.msiAllYears,S.msiAllYears[0]));
       p.appendChild(el("div",{className:"chart-wrap",id:"msiChart"}));
-      const unavailable=[...new Set(getTableRows("trim_alles")
+      const unavailable=[...new Set(getGroupYearRows("trim_groepen")
         .filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot&&row.index==null)
         .map(row=>row.periode.replace("-", "–")+ " · "+row.status))];
       unavailable.forEach(note=>p.appendChild(el("p",{className:"empty-msg"},note)));
       p.appendChild(el("div",{className:"trim-gam-section"},[
         el("h3",{},"Meijendel-TRIM GAM"),
         el("p",{className:"msi-note"},"De beschrijvende 95%-band hoort bij de GAM-lijn. De landelijke TRIM-reeks vanaf 1990 is nog niet beschikbaar."),
-        el("div",{className:"chart-wrap",id:"trimAllesGamChart"})
+        el("div",{className:"chart-wrap",id:"trimGroepGamChart"})
       ]));
     }else{
-      p.appendChild(el("p",{className:"empty-msg"}, "Geen TRIM-reeks voor Alles in deze dashboardbron."));
+      p.appendChild(el("p",{className:"empty-msg"}, "Geen TRIM-reeks voor deze groep in deze dashboardbron."));
     }
     return p;
   }
@@ -3031,14 +3034,14 @@ function renderTrimGamComparisonChart(){
     renderSimpleChart(containerId,{labels:years.map(String),datasets,bands:[{upper:onCalendar(cmp.meijendel.upper),lower:onCalendar(cmp.meijendel.lower),fill:"rgba(37,99,235,0.14)"}],yTitle:"TRIM-MSI",yDecimals:1,yMinZero:true,breakAtGaps:true,breakAtGaps:true});
   });
 }
-function renderTrimAllesGamChart(allRows,years){
+function renderTrimGroepGamChart(allRows,years){
   const gamRows=allRows
     .filter(row=>Number.isFinite(row.gam_fit)&&row.gam_fit>0)
     .map(row=>({jaar:row.jaar,fit:row.gam_fit,lower:row.gam_lower,upper:row.gam_upper}));
   const baseYear=gamRows.some(row=>row.jaar===1990)?1990:gamRows[0]?.jaar;
   const gam=rebaseGamRows(gamRows,years,baseYear);
   const label=baseYear?`Meijendel GAM (${baseYear}=100)`:"Meijendel GAM";
-  renderSimpleChart("trimAllesGamChart",{
+  renderSimpleChart("trimGroepGamChart",{
     labels:years.map(String),
     datasets:[{label,data:gam.fit,color:"#1d4ed8",showPoints:false,bold:true}],
     bands:[{upper:gam.upper,lower:gam.lower,fill:"rgba(37,99,235,0.14)"}],
@@ -3073,8 +3076,8 @@ function renderMsiChartNow(){
     renderTrimGamComparisonChart();
     return;
   }
-  if(S.msiSource==="soorten_alles"){
-    const rows=getTableRows("soorten_alles").filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot);
+  if(S.msiSource==="soorten_groep"){
+    const rows=getGroupYearRows("soorten_groepen").filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot);
     renderSimpleChart("msiChart",{
       labels:rows.map(row=>String(row.jaar)),
       datasets:[
@@ -3085,8 +3088,8 @@ function renderMsiChartNow(){
     });
     return;
   }
-  if(S.msiSource==="trim_alles"){
-    const allRows=getTableRows("trim_alles");
+  if(S.msiSource==="trim_groep"){
+    const allRows=getGroupYearRows("trim_groepen");
     const rows=allRows.filter(row=>row.jaar>=S.msiYearRange.van&&row.jaar<=S.msiYearRange.tot);
     renderSimpleChart("msiChart",{
       labels:rows.map(row=>String(row.jaar)),
@@ -3096,7 +3099,7 @@ function renderMsiChartNow(){
       }],
       yTitle:"TRIM-index", yDecimals:1, yMinZero:true, breakAtGaps:true
     });
-    renderTrimAllesGamChart(allRows,rows.map(row=>row.jaar));
+    renderTrimGroepGamChart(allRows,rows.map(row=>row.jaar));
     return;
   }
   const data=buildActualGroupDensity(S.msiGroep,S.msiYearRange);

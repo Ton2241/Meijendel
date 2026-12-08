@@ -361,9 +361,9 @@ geregistreerde T7-proef trim-dashboard-2026-20261120. VPS-publicatie is
 een afzonderlijk besluit.
 
 
-## TRIM voor Alles
+## TRIM voor dashboardgroepen
 
-Het dashboard krijgt de afzonderlijke groeps-TRIM uit `trim_alles` in
+Het dashboard krijgt de afzonderlijke groeps-TRIM uit `trim_groepen` in
 `bmp_meijendel_data.json`. De browsergenerator berekent de reeks uit
 dezelfde gecontroleerde SQL-gebonden cache als de overige dashboarddata.
 Gebruik voor `browser_root` de opnieuw gegenereerde JSON met haar manifest.
@@ -371,21 +371,26 @@ De grafiek steunt op twee aparte TRIM-modellen op BMP-territoriumtotalen
 per kavel en jaar, met de bestaande oppervlaktecorrectie en Natura
 2000-selectie. De bestaande beschrijvende TRIM-MSI-brug schaalt het tweede
 model met de verhouding tussen de gemiddelde indices in 1981–1983 en
-1984–1986. De doorlopende reeks is 100 in 1958 en heeft geen intervalvrijgave.
+1984–1986. De doorlopende reeks is 100 in het eerste geschatte jaar en heeft geen intervalvrijgave.
 
-De browserdataset bevat ook de doorlopende GAM op de logaritme van deze
-69 jaarindices uit 1958–2026. Het dashboard toont de GAM op 1990 = 100
+De browserdataset bevat ook per groep een doorlopende GAM op de logaritme
+van haar beschikbare jaarindices uit 1958–2026. Het dashboard toont de GAM op 1990 = 100
 met haar eigen beschrijvende band. Voor de landelijke lijn vanaf 1990
 is een TRIM-fit op landelijke BMP-A-territoriumtotalen per telgebied
 en jaar nodig. De bestaande landelijke bestanden zijn MSI's op basis
 van soortindices en voeden alleen de TRIM-MSI-weergave.
 
 
-### Soortenaantallen voor Alles
+### Soorten en TRIM per groep
 
-Dezelfde browserdataset bevat `soorten_alles` met per jaar het aantal
+Dezelfde browserdataset bevat `soorten_groepen` met per groep en jaar het aantal
 unieke BMP-soorten met een positief territorium. De lijn gebruikt de
 vaste historische kavelset vanaf 1958. Het totaal vanaf 1973 is de unie
 van de soorten uit alle kavels binnen de analysescope, inclusief de
 historische kavelset. Gebruik bij de release de browserdataset en het
 manifest uit dezelfde gecontroleerde cache.
+De groepscode verwijst naar de lijst, het habitattype, de ecologische of
+functionele groep. Bij functionele groepen bepaalt binair lidmaatschap
+welke soorten meetellen. De TRIM-fit gebruikt de geaccepteerde
+BMP-territoriumtotalen van de groepsleden per kavel en jaar. Als de data
+een periodefit of brug niet dragen, toont het dashboard de reden.
