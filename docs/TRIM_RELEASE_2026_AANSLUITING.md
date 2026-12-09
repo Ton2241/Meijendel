@@ -396,3 +396,28 @@ functionele groep. Bij functionele groepen bepaalt binair lidmaatschap
 welke soorten meetellen. De TRIM-fit gebruikt de geaccepteerde
 BMP-territoriumtotalen van de groepsleden per kavel en jaar. Als de data
 een periodefit of brug niet dragen, toont het dashboard de reden.
+
+### Lokale actualisering van de Natura 2000-vogelgroepen op 9 december 2026
+
+De export van de levende database `Meijendel` bevat 335 basistabellen en
+28 views. De gecontroleerde export heeft SHA-256
+`99886b6416a1a7d61f77a75655c69270cbf8df31b712becb58adc0bc16783df9`.
+De 162.146 regels in `territoria` lopen van 1958 tot en met 2026.
+`soorten_habitattypen` bevat 248 koppelingen van 119 soorten aan 23
+habitattypen en subtypen. De twee tabellen met exacte Sovon-stippen en hun
+bronversies blijven volgens het bestaande exportcontract in de lokale database.
+
+De website gebruikt de herberekende bestanden in `groepen_grafieken`.
+De dichtheden en soortenlijsten zijn opnieuw afgeleid uit de export.
+Voor de groeps-MSI zijn de soortindices over 1958–2026 hergebruikt.
+Hun invoer is vergeleken met de voorgaande gevalideerde cache en was gelijk.
+Het dashboard gebruikt de nieuwe browserdataset met dezelfde SQL-hash.
+Die bevat naast de actuele groepsindeling ook herberekende soortentellingen,
+TRIM-indices en GAM-reeksen. Voor elk van de zeven zichtbare habitatgroepen
+zijn de 69 jaarlijkse dichtheden vergeleken met de dashboardbron.
+
+De export, cache, browserdataset met manifest en het controlebewijs staan
+in de geregistreerde T7-werkmap `meijendel-habitat-export-2026-12-09`.
+Gebruik deze gekoppelde bestanden bij de integrale releasevoorbereiding.
+De bestaande voorwaarden voor officiële 2026-bronvalidatie en vrijgave
+per schatter blijven van toepassing.
