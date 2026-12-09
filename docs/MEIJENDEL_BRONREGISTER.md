@@ -1,6 +1,6 @@
 # Bronregister ecologische gegevens Meijendel
 
-**Stand: 4 december 2026.**
+**Stand: 9 december 2026.**
 
 **Opslagwijziging van 23 oktober 2026.** De 32.353 openbare NDFF-moswaarnemingen uit 1940–2025 en 28.643 openbare NDFF-korstmoswaarnemingen uit 1936–2025 zijn als volledige bronregels naar `Meijendel.mossen_waarneming` en `Meijendel.korstmossen_waarneming` verhuisd. Op dat moment bleven 749.834 openbare regels in `ndff_open_waarneming`. Een smal register verbindt de 810.830 unieke openbare identiteiten met precies één fysieke tabel; het bewaart geen tweede volledige waarneming. De vroegere ID-only-tabellen `ndff_mossen` en `ndff_korstmossen` zijn verwijderd. De afzonderlijke BLWG-formulieren en hun resultaten, de bestaande PQ-kwalificaties en de afgeschermde exacte geometrieën zijn behouden. Dit was een opslagverbetering, geen nieuwe bron of bewijs voor extra trends.
 
@@ -588,6 +588,8 @@ Bronnen. AHN Dataroom (ahn.nl/dataroom), Rijkswaterstaat (downloads.rijkswaterst
 **Omvang en periode in de huidige SQL-dump.** 384 plot-habitatregels uit 2014
 
 **Gebruik en grens.** Geeft de verdeling van habitattypen binnen plots. Dit is één kaartjaar; de aangekondigde T1-kaart is nodig voor een directe vergelijking door de tijd.
+
+Op 9 december 2026 zijn 54 zwakke vogel-habitatkoppelingen vastgelegd voor 26 vogelsoorten in Meijendel.soorten_habitattypen. Het gaat om 19 beoordeelde soort-codeparen, 10 aanvullende hoofdcodeparen en 25 aanvullende subtypeparen voor soorten met een reeds bestaande hoofdcodekoppeling. De 70 sterke en 36 matige koppelingen bleven behouden. De provinciale gebiedsindeling uit Bijlage 2 van het beheerplan Meijendel & Berkheide is gebruikt voor de subtypekeuze, inclusief de afzonderlijke bostypen H2180A en H2180B. Het label zwak volgt uit het besluit van Ton van 9 december 2026. Het is een indeling voor vogelgroepen en levert geen zelfstandige soortwaarneming of bewijs voor kenmerkend habitatgebruik. De 19 landelijke profielkoppelingen in soort_habitat bleven behouden. Besluit en invoerset staan in gis/database/habitatkoppelingen_zwak_20261209.sql.
 
 Aanvullende broncontrole habitatpolygonen, 17 oktober 2026. Op de T7 is de bestaande shapefile Natura_2000_Habitattypen_Den_Haag aangetroffen onder /Volumes/T7 Data/Home_Ton/Meijendel data/Habitat/Natura_2000_Habitattypen_Den_Haag-shp/. De levering telt 12.072 bronfeatures in RD New. De gemeentelijke datasetpublicatie Natura 2000 Den Haag noemt Provincie Zuid-Holland als bron en CC0 als licentie; de geselecteerde lokale records noemen Van der Goes en Groot, Alterra & Prov. Z-Holland. De gemeentelijke metadata zijn bijgewerkt op 26 maart 2026. Dat is geen bewezen terrein- of karteringsdatum en bewijst geen byte-identiteit tussen de lokale levering en de huidige webdienst. De inhoudsrelatie met de 384 plot-habitatregels met jaarlabel 2014 is niet versiegebonden vastgesteld.
 
