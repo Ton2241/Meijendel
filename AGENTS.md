@@ -29,6 +29,14 @@ sectie `Proefomgevingen uitsluitend op T7`, inclusief het T7-register,
 SHA-256-bewijs, afrond- en opruimcriteria en de bestaande Linux-overgangsuitzondering.
 Verwijder nooit ongericht of automatisch proef- of herstelgegevens.
 
+## Oplevermap vogel-habitatkoppelingen
+
+Bewaar vanaf 9 december 2026 alle opgeleverde documenten die specifiek gaan
+over de koppeling van vogelsoorten aan habitatcodes in
+`/Volumes/T7 Data/Home_Ton/Meijendel data/Vogelgroepen/Habitat groepen`.
+Gebruik de geregistreerde T7-proefmap voor werkbestanden en bewijs volgens de
+bestaande afspraken.
+
 ## Lokale uitvoercontext is verplicht
 
 - Voer `/Users/ton/Documents/GitHub/VWG_Project/scripts/workspace_preflight.sh`
