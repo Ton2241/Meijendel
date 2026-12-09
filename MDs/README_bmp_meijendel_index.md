@@ -127,7 +127,7 @@ vergelijkbare tellingen van alle BMP-soorten per telgebied en jaar.
 Onder `Lijsten` staan `Rode Lijst`, `Oranje Lijst`, `Rode en Oranjelijst` en `Vogelrichtlijn`.
 De `Oranje Lijst` wordt afgeleid uit `soort_richtlijn` met `richtlijn_id = 6`.
 De `Vogelrichtlijn` wordt afgeleid uit `soort_richtlijn` met `richtlijn_id = 7`.
-Onder `Habitattypen` staan de Natura 2000-habitattypen `2110`, `2120`, `2130`, `2160`, `2180`, `2190`, `3140` en `6430`.
+Onder `Habitattypen` staan de Natura 2000-habitattypen `2120`, `2130`, `2160`, `2180`, `2190`, `3140` en `6430`.
 De habitatgroepen worden afgeleid uit `soorten_habitattypen`; soorten met koppelingsterkte `sterk`, `matig` of `zwak` worden samengenomen per habitatcode.
 Bij elke groep toont het dashboard ook een tekstvak met de vogelsoorten die in de gekozen groep zitten.
 Bij `Groepen` > `Dichtheid per km2` worden geen MSI-waarden meer gebruikt. Per jaar worden de werkelijke territoria van alle soorten in de gekozen groep opgeteld en gedeeld door het beschikbare oppervlak van Meijendel in dat jaar.
