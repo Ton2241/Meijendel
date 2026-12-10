@@ -128,3 +128,12 @@ Alle 369 vlakhoogten zijn gecontroleerd tegen de bestaande CSV's.
 De actieve PNG's staan in dezelfde T7-werkmap. SHA-256 historisch
 `a6864bf6c3d49554ac7c02b13c3ed1f46ebe5858ee64abef689ef37888b409a2`,
 alle kavels `81641a67b6d963bf0829a9be29f40d18ad39060bda20f7a55268811a9ea35be3`.
+
+De definitieve verhoudingengrafieken staan op 0–100%. Per jaar is de
+groepsdichtheid gedeeld door de som van de drie groepsdichtheden.
+Alle 369 aandelen komen overeen met de bestaande CSV's. De drie
+aandelen tellen in alle 69 jaren van M1a t/m M17a (1958–2026) en alle
+54 jaren van het volledige kavelnetwerk (1973–2026) op tot 100%.
+De PNG's staan in dezelfde T7-werkmap. SHA-256 historisch
+`fc9f9873875ec14fb35e46fc44ea359aa5f99818a3070b1bed5de34d50b2359d`,
+alle kavels `a61e9cfb9064941780d6ee3d59c65a9b3b379382ac12ba96705e0a82d7d4d4b1`.
