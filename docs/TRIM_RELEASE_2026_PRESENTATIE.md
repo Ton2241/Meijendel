@@ -76,3 +76,21 @@ Vóór de uiteindelijke publicatie moet één releasekandidaat database/bronexpo
 
 
 De actieve gedeelde presentatie en de native release-/herstelcoördinator zijn toegevoegd. Zie [de proefnotitie van 4 november](TRIM_INTEGRALE_RELEASE_HERSTELPROEF_20261104.md) voor de exacte teststand en de afzonderlijke technische Linux/gatewayrestpost. De paginamatrix hierboven blijft de inhoudelijke controlelijst voor de officiële 2026-uitkomsten. Een lokaal groen pakket is geen reeds uitvoerbare of goedgekeurde VPS-publicatie.
+
+### Nestplek — 10 december 2026
+
+De losse figuur Nestplek toont de volledige gewogen TRIM-MSI voor
+grondbroeders, struweelbroeders en boomkroonbroeders, elk met 69 jaarwaarden
+over 1958–2026 en 1990 = 100. De berekening uit de levende lokale
+Meijendel-database (162.146 regels in `territoria`, 1958–2026 vóór
+analyseselectie) bevestigt alle 207 waarden en soortenaantallen uit de
+gewogen, volledige variant in
+[`functionele_msi_per_groep_per_jaar.csv`](../trim_msi_evg/functionele_msi_per_groep_per_jaar.csv)
+tot op afrondprecisie. Gebruik bij een volgende gegevensactualisering
+dezelfde variant uit de herberekende gedeelde uitvoer. De figuur toont
+beschrijvende jaarindices op één schaal met de groepsnamen boven de panelen.
+
+De PNG, invoerselectie, scripts en controlegegevens staan in de
+geregistreerde T7-werkmap `nestplek-2026-12-10`. PNG-SHA-256
+`a5060a7e20e980be6d00deb3e7b4a4acc1cea39c31ad05e1527d1d5084164fa1`.
+De Avimap-hercontrole van M4-5 en M105 Hertenkamp voor 2026 blijft staan.
