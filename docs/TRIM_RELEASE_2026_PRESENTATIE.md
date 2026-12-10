@@ -118,3 +118,13 @@ bytegelijk. Beide PNG's, de bijbehorende jaarwaarden en de controle
 staan in `nestplek-groepsdichtheden-2026-12-10`. PNG-SHA-256 historisch
 `71c934eeb960b1dc3e1dd8c7e8cd91fbe31fd7e4cab8d9ef7dad03cf9c6a4bcb`,
 alle kavels `2c304990ee11d57dcc86e11f73497c273e70d4c72b9a03693199fe9630d8e768`.
+
+De hertekende absolute figuren zijn gestapelde vlakgrafieken met de legenda
+onder de plot. De hoogte van een vlak is de groepsdichtheid. De bovenrand
+geeft de som van de drie dichtheden. De historische figuur (1958–2026,
+207 jaarwaarden) heeft een verticale schaal van 0–1.800 territoria per km²
+en de figuur voor alle kavels (1973–2026, 162 jaarwaarden) van 0–1.000.
+Alle 369 vlakhoogten zijn gecontroleerd tegen de bestaande CSV's.
+De actieve PNG's staan in dezelfde T7-werkmap. SHA-256 historisch
+`a6864bf6c3d49554ac7c02b13c3ed1f46ebe5858ee64abef689ef37888b409a2`,
+alle kavels `81641a67b6d963bf0829a9be29f40d18ad39060bda20f7a55268811a9ea35be3`.
