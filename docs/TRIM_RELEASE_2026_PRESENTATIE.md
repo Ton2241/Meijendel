@@ -106,3 +106,15 @@ van de drie dichtheden. De absolute waarden staan in de bijbehorende CSV.
 PNG, CSV, scripts en controlebewijs staan in de geregistreerde T7-werkmap
 `nestplek-groepsdichtheden-2026-12-10`. PNG-SHA-256
 `683baa07d92d3f262893c6499ed793d15d2b45e5f825359a09540ba066b60e54`.
+
+De twee lijnfiguren tonen absolute dichtheden in territoria per km² met
+dezelfde verticale schaal. De historische figuur geeft 207 jaarwaarden
+voor M1a t/m M17a in 1958–2026. Binnen deze selectie hebben 17 kavels
+samen 80.074 territoriumregels over die periode. De tweede figuur geeft
+162 jaarwaarden voor alle kavels binnen het Natura 2000-analysegebied,
+inclusief deze historische kavels, in 1973–2026. De twee lokale
+invoerselecties van 10 december 2026 zijn afgezien van de opnametijd
+bytegelijk. Beide PNG's, de bijbehorende jaarwaarden en de controle
+staan in `nestplek-groepsdichtheden-2026-12-10`. PNG-SHA-256 historisch
+`71c934eeb960b1dc3e1dd8c7e8cd91fbe31fd7e4cab8d9ef7dad03cf9c6a4bcb`,
+alle kavels `2c304990ee11d57dcc86e11f73497c273e70d4c72b9a03693199fe9630d8e768`.
