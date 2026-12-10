@@ -94,3 +94,15 @@ De PNG, invoerselectie, scripts en controlegegevens staan in de
 geregistreerde T7-werkmap `nestplek-2026-12-10`. PNG-SHA-256
 `a5060a7e20e980be6d00deb3e7b4a4acc1cea39c31ad05e1527d1d5084164fa1`.
 De Avimap-hercontrole van M4-5 en M105 Hertenkamp voor 2026 blijft staan.
+
+De aanvullende figuur met groepsdichtheden gebruikt de volledige
+soortenlijsten en telt ieder territorium binnen een groep eenmaal.
+Voor de drie nestplekgroepen komen over 1973–2026 alle 162
+territoriumtotalen, jaaroppervlakten en dichtheden overeen met de
+binaire variant in [`groep_dichtheid.csv`](../groepen_grafieken/groep_dichtheid.csv).
+De staande gegevens in MySQL zijn op 10 december 2026 opnieuw gelezen.
+De vlakgrafiek toont per jaar het aandeel van iedere groep in de som
+van de drie dichtheden. De absolute waarden staan in de bijbehorende CSV.
+PNG, CSV, scripts en controlebewijs staan in de geregistreerde T7-werkmap
+`nestplek-groepsdichtheden-2026-12-10`. PNG-SHA-256
+`683baa07d92d3f262893c6499ed793d15d2b45e5f825359a09540ba066b60e54`.
