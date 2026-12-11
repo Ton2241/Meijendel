@@ -157,3 +157,19 @@ Holenbroeders, Tapuit en Bergeend, 1961 voor Pimpelmees en 1973 voor
 Grote bonte specht. De PNG, het script en de jaarwaarden staan in
 `holenbroeders-gam-2026-12-11` op T7. PNG-SHA-256
 `499aceffa91d5f1020d97506cc1494767c8725d751f8fcd55655e26684f4bb77`.
+
+De herziene figuur heet Holenbroeders en toont drie groepscurven voor
+1958–2026. De gewogen MSI voor Algehele Groep is gereproduceerd met
+de soortindices uit de gedeelde uitvoer. Boomholtenbroeders en
+Grondholenbroeders volgen de goedgekeurde Nederlandse voorkeurswaarden
+`tree` en `ground_burrow` van `TR1_NEST_CAVITY_TYPE` binnen de
+bestaande Holenbroeders-selectie. Van de 42, 22 en 9 ingedeelde soorten
+dragen respectievelijk 33, 18 en 7 bij. Grondholenbroeders heeft 2–7
+bijdragende soorten per jaar en blijft verkennend. De Bosuil behoort
+volgens de soortkenmerken tot beide subgroepen.
+
+Elke curve gebruikt dezelfde log-GAM met REML en herijking op 1990 = 100.
+De indicatieve banden volgen de GAM-modelonzekerheid rond de gladde MSI.
+De PNG, exacte soortselectie, 207 jaarwaarden en bandgrenzen staan in
+dezelfde T7-werkmap. PNG-SHA-256
+`5fc9b833cba519c5b972f6692a896246c9714cecb488d821486de8f7dbfc93ec`.
