@@ -173,3 +173,10 @@ De indicatieve banden volgen de GAM-modelonzekerheid rond de gladde MSI.
 De PNG, exacte soortselectie, 207 jaarwaarden en bandgrenzen staan in
 dezelfde T7-werkmap. PNG-SHA-256
 `5fc9b833cba519c5b972f6692a896246c9714cecb488d821486de8f7dbfc93ec`.
+
+De Nestplek-GAM is ook beschikbaar met indicatieve banden rond de drie
+gladgestreken MSI's over 1958–2026. De 207 lijnwaarden zijn exact
+gereproduceerd. Alle 414 bandgrenzen en de PNG zijn gecontroleerd.
+De figuur staat in `nestplek-2026-12-10/outputs/Nestplek-GAM-met-banden.png`
+op T7. PNG-SHA-256
+`77235f24f09061bd3756546648abf8359d0a0c7f6e5b7a7b8e11d42b74a6b5f2`.
