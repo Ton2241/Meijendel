@@ -137,3 +137,11 @@ aandelen tellen in alle 69 jaren van M1a t/m M17a (1958–2026) en alle
 De PNG's staan in dezelfde T7-werkmap. SHA-256 historisch
 `fc9f9873875ec14fb35e46fc44ea359aa5f99818a3070b1bed5de34d50b2359d`,
 alle kavels `a61e9cfb9064941780d6ee3d59c65a9b3b379382ac12ba96705e0a82d7d4d4b1`.
+
+De GAM-versie van de oorspronkelijke Nestplek-indexfiguur gebruikt
+dezelfde volledige gewogen selectie voor 1958–2026. Per groep is een
+doorlopende GAM op de logindex geschat met REML via `fit_gam_curve`.
+De gladde reeks is voor elke groep op 1990 = 100 gezet.
+Alle 207 schattingen zijn gecontroleerd. De PNG en het script staan
+in de T7-werkmap `nestplek-2026-12-10`. PNG-SHA-256
+`26df42c2c17f1786002c576783c00138e444658b9ab9fb714bf874dd8e9c8543`.
