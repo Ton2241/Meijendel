@@ -145,3 +145,15 @@ De gladde reeks is voor elke groep op 1990 = 100 gezet.
 Alle 207 schattingen zijn gecontroleerd. De PNG en het script staan
 in de T7-werkmap `nestplek-2026-12-10`. PNG-SHA-256
 `26df42c2c17f1786002c576783c00138e444658b9ab9fb714bf874dd8e9c8543`.
+
+### Verschillen binnen de holenbroeders — GAM
+
+De figuur gebruikt de volledige gewogen Holenbroeders-MSI en de
+soortindices voor Grote bonte specht, Pimpelmees, Tapuit en Bergeend.
+De Matkop vervalt als afzonderlijke lijn. Per reeks is via
+`fit_gam_curve` een doorlopende log-GAM geschat en herijkt op 1990 = 100.
+De 327 jaarwaarden lopen tot en met 2026, met 1958 als begin voor
+Holenbroeders, Tapuit en Bergeend, 1961 voor Pimpelmees en 1973 voor
+Grote bonte specht. De PNG, het script en de jaarwaarden staan in
+`holenbroeders-gam-2026-12-11` op T7. PNG-SHA-256
+`499aceffa91d5f1020d97506cc1494767c8725d751f8fcd55655e26684f4bb77`.
