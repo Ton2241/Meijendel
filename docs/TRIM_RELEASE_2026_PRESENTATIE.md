@@ -180,3 +180,14 @@ gereproduceerd. Alle 414 bandgrenzen en de PNG zijn gecontroleerd.
 De figuur staat in `nestplek-2026-12-10/outputs/Nestplek-GAM-met-banden.png`
 op T7. PNG-SHA-256
 `77235f24f09061bd3756546648abf8359d0a0c7f6e5b7a7b8e11d42b74a6b5f2`.
+
+### Voedsel zoeken — MSI-GAM
+
+De figuur gebruikt de volledige gewogen selectie uit de gedeelde
+functionele groeps-MSI. Bodemfoeragerende insecteneters en zaadeters
+hebben elk 69 jaarwaarden over 1958–2026. Luchtfoerageerders hebben
+68 jaarwaarden over 1959–2026, met 2–12 soorten per jaar en een eigen
+verticale schaal. Alle 206 GAM-punten zijn herijkt op 1990 = 100 en
+hebben indicatieve modelbanden. De PNG en controle staan op T7 in
+`voedsel-zoeken-gam-2026-12-11`. PNG-SHA-256
+`fbe415f34a9411a3061dfed4516064e89deb7dade571d05c1600e7b7be61bafb`.
