@@ -28,6 +28,10 @@ ENV CRAN=https://p3m.dev/cran/__linux__/noble/2026-08-18 \
     RENV_CONFIG_REPOS_OVERRIDE=https://p3m.dev/cran/__linux__/noble/2026-08-18
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    libc-bin libc6 locales \
+    apt \
+    libapt-pkg6.0t64 \
+    libbrotli1 \
     libcurl4t64 \
     libgfortran5 \
     libglpk40 \

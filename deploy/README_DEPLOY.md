@@ -205,6 +205,17 @@ cd /Users/ton/Documents/GitHub/Meijendel
 ./deploy/deploy_caddy_vps.sh --apply --yes
 ```
 
+### Shiny-imageonderhoud
+
+Begin in een geïsoleerde Linux-Docker-proefomgeving op T7. Bouw een
+`linux/amd64`-kandidaat vanaf de vastgelegde broncommit en controleer
+voor de actuele Ubuntu 24.04-reparaties minimaal `apt` en
+`libapt-pkg6.0t64` op `2.8.4ubuntu0.1`, en `libbrotli1` op
+`1.1.0-2ubuntu0.1`. Leg de versies, de lockcontrole, de HTTP-rooktest en
+de scan op dezelfde exacte image-ID vast. Een lokale test met proefdata
+leidt bij een apart goedgekeurde VPS-actualisering naar de onderstaande
+kandidaatroute en de uitgebreidere localhost-rooktest.
+
 Voor het herbouwen van het Shiny-image geldt dezelfde tweestapswerkwijze:
 
 ```sh
@@ -547,6 +558,14 @@ Zie `../docs/TRIM_INTEGRALE_RELEASE_HERSTELPROEF_20261104.md` voor het lokale pa
 De gewone generatie- en deployroute vereist nu expliciet `MEIJENDEL_ANALYSIS_END_YEAR` of `MEIJENDEL_RELEASE_MANIFEST`; een ontbrekend eindjaar blokkeert vóór export/SSH. Kies 2026 pas nadat die officiële bron is gevalideerd. Voor een lokale 2025-proef is de waarde 2025. De voorbeelden hierboven zijn instructies voor een toekomstige vrijgegeven 2026-release, geen opdracht die nu is uitgevoerd.
 
 ## MySQL 9.7.4: beveiligingsrebuild zonder versie-upgrade (21 november 2026)
+
+### MySQL 9.7.4-imageverversing
+
+Neem het bewijs uit de afzonderlijke Linux-amd64-proef op T7 mee naar het
+productievenster. Controleer of de actieve versie nog 9.7.4 is. De
+synthetische SQL-proef toont start, import, query en herstart aan. De
+productieroute valideert daarnaast een logische proefimport tegen de
+daadwerkelijke databestanddelen, inclusief objecten, rijen en rechten.
 
 Gebruik voor een actuele 9.7.4→9.7.4-imageverversing uitsluitend:
 
