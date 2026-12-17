@@ -1033,7 +1033,7 @@ in iCloud **Agenda**.
 | Zodion Zoogdieronderzoek Nederland / Petra Verburg | 16 november | Petra stuurde op 16 november een automatisch afwezigheidsbericht met contactroutes voor urgente vragen. Het verzoek om meetgegevens van zoogdieren en vleermuizen is voorlopig niet urgent. **30 november om 09.30 uur.** Ton belt het secretariaat (024-7410500) om te vragen of Petra weer bereikbaar is. **14 december om 09.00 uur.** Ton controleert eerst of Petra inmiddels inhoudelijk heeft gereageerd. |
 | RAVON / Rolf van Leeningen | 7 oktober | **7 december.** Rolf zoekt uit welke meetgegevens beschikbaar zijn. Controleer de stand en beoordeel het rappel. |
 | Staatsbosbeheer / Alex Zuijdervliet | 12 november | **10 december.** Controleer of de collega die in december naar de oorspronkelijke florakartering uit 2002–2008 kijkt, al heeft gereageerd. |
-| NIOZ / Eva Lansu | 17 december 2026: rappel, door Ton als verzonden gemeld | **15 januari 2027 om 09.00 uur.** Controleer eerst of Eva inhoudelijk heeft gereageerd of geleverd op het verzoek over *Squeezed Sands*: modelgewichten/checkpoint van het volledige zevenbandsmodel, oorspronkelijke train-/validatie-/testsplits of exacte tegelverdeling en bevestiging welke modelversie, voorbewerking en checkpoint bij elkaar horen. Eerste verzoek 13 november; aanvullende mail 23 november om 15.46 uur; Ton meldde op 17 december dat hij vandaag een rappel verstuurde. De iCloud-herinnering is op Tons verzoek verplaatst van 21 december naar 15 januari. Ton bepaalt de vervolgactie; geen automatisch rappel. |
+| NIOZ / Eva Lansu | 17 december 2026, 11.25 uur: vervolgmail vanuit vogels@fastmail.nl | **1 februari 2027 om 09.00 uur.** Controleer eerst of Eva inhoudelijk heeft gereageerd of geleverd. Ton probeerde haar op 17 december te bellen; zij was niet beschikbaar. Op verzoek van de NIOZ-receptie stuurde hij de eerdere berichten van 13 en 23 november opnieuw door, vroeg of die waren aangekomen en gaf aan begrip te hebben als levering niet mogelijk is. Het verzoek blijft: checkpoint/modelgewichten van het volledige zevenbandsmodel uit Squeezed Sands, oorspronkelijke train-/validatie-/testsplits of exacte tegelverdeling en de bijbehorende modelversie en voorbewerking. De iCloud-herinnering is op Tons verzoek van 15 januari naar 1 februari verplaatst. Ton bepaalt of verdere opvolging zinvol is; geen automatisch rappel. |
 | Haags Gemeentearchief / Michael Mellema | 13 november; antwoord 24 november | **4 januari 2027 om 09.15 uur.** Controleer eerst nieuw bericht over de twintig aangevraagde inventarisnummers uit archief 0395-01. Michael meldt dat er nog geen inzagetermijn is, verwacht beschikbaarheid in 2026 niet meer en adviseert begin 2027 opnieuw contact. Ton beoordeelt daarna een kort vervolgbericht. De iCloud-herinnering vervangt 11 december; nog geen bezoek of levering bevestigd. |
 | Sovon / Lara Marx en Vincent de Boer | 1 december: dank aan Vincent en bericht aan tellers | **4 december 2026 om 10.25 uur**, overeenkomstig iCloud **Agenda**. Controleer alleen de resterende punten: **(1)** Michiel Graafstal meldde op 1 december om 14.31 en 14.38 uur na verversen nog een afwijkende golfbaangrens bij kavel 65, een verschil tussen de BMP- en watervogelweergave en een opvallend dikke grenslijn. Vergelijk eerst zijn afbeeldingen met de beschikbare officiële grenzen; beoordeel daarna met Ton of een concrete melding aan Sovon nodig is. De mail alleen bewijst geen geometriefout. **(2)** Controleer beschikbaarheid van de download van watervogeltellingen seizoen **2025/2026**; die is nog niet bevestigd. Vincent bevestigde op 1 december om 12.51 uur dat de BMP-grenzen aan de watervogelinvoer zijn toegevoegd. Ton bedankte hem om 13.39 uur en informeerde de tellers om 13.45 uur over het verversen van de basisdata; deze handelingen zijn afgerond. Geen automatisch rappel; niets versturen zonder Tons toestemming. |
 
@@ -1122,14 +1122,22 @@ in iCloud **Agenda**.
   Tove komt in de week van 16 november terug op soortspecifieke nachtvlinder-
   en libellengegevens.
 
-- [ ] **Dunea — historische luchtfoto’s en vegetatiekaarten.** Wacht op
-  antwoord van Maarten Werink op Tons mail van 26 oktober 2026. Harrie van
-  der Hagen verwees het besluit over verstrekking naar Maarten. De
-  Thunderbird-controle op 16 november vond geen antwoord van Maarten op de
-  aanvraag en geen levering. Controleer op **10 december 2026 om 09.00 uur**
-  opnieuw de correspondentie in Thunderbird en eventuele levering. De
-  herinnering staat in iCloud **Agenda**.
-  Bepaal bij uitblijven van een reactie met Ton of een rappel passend is.
+- [ ] **Dunea — historische luchtfoto’s en vegetatiekaarten bespreken bij de gezamenlijke bijeenkomst van de drie vogelwerkgroepen.**
+  Maarten Werink antwoordde op **17 december 2026 om 11.27 uur** op het
+  verzoek van 26 oktober. Amy van Nobelen staat in cc. Hij stelt voor te
+  wachten op de voorgenomen samenwerking in analyse van vogeldata door de
+  drie werkgroepen. Geen levering, concrete leverdatum of expliciete
+  toezegging van toegang; ook geen expliciete afwijzing.
+  De reactiecontrole van 10 december is hiermee afgehandeld.
+  Bespreek bij de nog te plannen gezamenlijke bijeenkomst de toegang tot
+  de bestaande foto- en kaartbestanden en een concrete vervolgstap.
+  De dagelijkse Codex-opvolging bewaakt bekendwording van de datum en brengt
+  dit antwoord opnieuw onder Tons aandacht bij de planning, een week vóór
+  de bijeenkomst en op de dag zelf. Het voorbereidende overleg van
+  11 januari is niet automatisch die gezamenlijke bijeenkomst.
+  De iCloud-controle van 17 december vond nog geen gezamenlijke afspraak;
+  zodra die bekend is, blijft dit een expliciet agendapunt.
+  Geen nieuw verzoek of rappel versturen.
 - [ ] **Provincie Zuid-Holland — originele luchtfoto’s van Meijendel.** Wacht
   op antwoord op Tons e-mail aan Team Geo-informatie van 15 november 2026
   over de oorspronkelijke opnamen van heel Meijendel uit 2003 en eventuele
