@@ -1,5 +1,23 @@
 # Voorbereiding Lansu-modeltoets 2020
 
+
+## Gebiedsrun 2020
+
+Gebruik `lansu_l1_2020.py --gebied` voor de 53 kavels uit de actuele
+SOVON-grenslevering en de Natura 2000-selectie. De invoer-GeoJSON is RD New
+met per object `naam`, `kavel` en de SOVON-identiteit. De standaardrunner gebruikt de bestaande selectie van vijf proefkavels.
+
+Voor de gebiedsrun komen `--rgb-cir` en `--ahn` uit de vaste T7-bronnen
+`Habitat/Luchtfoto’s/2020` en `Habitat/Hoogte_AHN/2020`. De vijf
+kaartbladen zijn 30DN2, 30EZ1, 30EZ2, 30GN1 en 30GN2. Gebruik de
+uitgebreide LGN2019 WCS-uitsnede op het RD-rooster van 5 m met begrenzing
+78000,457000,89000,469000 en voer die in via `lansu_lgn_mask.py`.
+De modelvensters zijn ongewijzigd. De nominale AHN-kaartbladgrenzen bepalen
+welk kaartblad de overlappende randcellen van GeoTiles uitvoert.
+
+Het kaartproduct met de kavel-CSV en vergelijking met de openbare
+2020-kaart staat in `Landbedekking/Resultaten/lansu-L1-2020-gebied-20261218`.
+
 ## Uitgevoerde L1-proef van 18 december 2026
 
 Eva leverde epoch 704 van haar zevenbandsmodel. De run met dit checkpoint

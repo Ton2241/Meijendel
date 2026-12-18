@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduceer de L1-inferentie voor de vijf Meijendel-proefkavels."""
+"""Reproduceer de L1-inferentie voor de vijf proefkavels of het gehele analysegebied."""
 import argparse
 from contextlib import ExitStack
 import csv
@@ -168,33 +168,48 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ('checkpoint', 'mask', 'distance', 'plots', 'rgb_cir', 'ahn', 'output'):
         p.add_argument('--'+arg.replace('_', '-'), type=Path, required=True)
+    p.add_argument('--gebied', action='store_true',
+                   help='Gebruik de actuele Natura 2000-kavelselectie en de oorspronkelijke GeoTiles-archiefbestanden')
     p.add_argument('--device', choices=('mps', 'cpu'), default='mps')
     p.add_argument('--block', type=int, default=640)
     args = p.parse_args()
     if args.block < 16 or args.block > 640 or args.block % 16:
         p.error('--block moet een veelvoud van 16 zijn tussen 16 en 640')
-    for key in ('checkpoint', 'mask', 'distance', 'rgb_cir'):
-        project_path(getattr(args, key), 'bronnen' if key in ('checkpoint','rgb_cir') else 'werkbestanden')
+    project_path(args.checkpoint, 'bronnen')
+    for key in ('mask', 'distance'):
+        project_path(getattr(args, key), 'werkbestanden')
+    if args.gebied:
+        archive = ROOT.parent / 'Habitat/Luchtfoto’s/2020'
+        if args.rgb_cir.resolve(strict=True) != archive:
+            p.error('--gebied gebruikt het geregistreerde GeoTiles-archief voor 2020')
+    else:
+        project_path(args.rgb_cir, 'bronnen')
     dest = project_path(args.output, 'Resultaten')
     dest.mkdir(mode=0o700, exist_ok=True)
     csv_path = dest / 'kaveloppervlakten.csv'
     if csv_path.exists():
         raise FileExistsError(csv_path)
     plots = json.loads(args.plots.read_text())['features']
-    geometries = {f["properties"]["naam"].replace("Meijendel k ", "M"):f["geometry"] for f in plots}
-    if set(geometries) != PLOTS:
+    geometries = {f["properties"].get("kavel", f["properties"]["naam"].replace("Meijendel k ", "M")):
+                  f["geometry"] for f in plots}
+    if args.gebied:
+        if len(plots) != len(geometries) or {'M66','M91'} & geometries.keys() or not PLOTS <= geometries.keys():
+            raise ValueError('Ongeldige Natura 2000-kavelselectie')
+    elif set(geometries) != PLOTS:
         raise ValueError('Exact de vijf afgesproken kavels zijn vereist')
     model = load_model(args.checkpoint, args.device)
     dist = np.load(args.distance)
     if args.device == 'cpu':
         torch.set_num_threads(4)
-    totals = {k:np.zeros(9, dtype='int64') for k in sorted(PLOTS)}
+    totals = {k:np.zeros(9, dtype='int64') for k in sorted(geometries)}
+    card_codes = ('30DN2', '30EZ1', '30EZ2', '30GN1', '30GN2') if args.gebied else ('30EZ1', '30GN1')
+    prefix = 'geotiles_' if args.gebied else ''
     products = []
     with rio.open(args.mask) as mask:
-        for code in ('30EZ1', '30GN1'):
+        for code in card_codes:
             with ExitStack() as stack:
                 rgb, cir, dsm, dtm = [stack.enter_context(rio.open(path)) for path in (
-                    args.rgb_cir / f'RGB_{code}_2020.tiff', args.rgb_cir / f'CIR_{code}_2020.tiff',
+                    args.rgb_cir / f'{prefix}RGB_{code}_2020.tiff', args.rgb_cir / f'{prefix}CIR_{code}_2020.tiff',
                     args.ahn / f'R_{code}.TIF', args.ahn / f'M_{code}.TIF')]
                 if rgb.crs.to_epsg() != 28992 or rgb.transform != cir.transform or (rgb.height,rgb.width)!=(25002,20002):
                     raise ValueError('Onverwacht bronrooster luchtfoto')
@@ -210,7 +225,18 @@ def main():
                         if py: footprint[:py] = 0
                         if px: footprint[:, :px] = 0
                         # Two GeoTiles have a one-pixel apron on each side.
-                        if code == '30EZ1' and y+PARENT == rgb.height:
+                        if args.gebied:
+                            # Adjacent GeoTiles overlap by two quarter-metre cells.
+                            # Only the nominal AHN card footprint owns output cells.
+                            left = max(0, round((dsm.bounds.left-tr.c)/0.25))
+                            right = min(PARENT, round((dsm.bounds.right-tr.c)/0.25))
+                            top = max(0, round((tr.f-dsm.bounds.top)/0.25))
+                            bottom = min(PARENT, round((tr.f-dsm.bounds.bottom)/0.25))
+                            footprint[:top] = 0
+                            footprint[bottom:] = 0
+                            footprint[:, :left] = 0
+                            footprint[:, right:] = 0
+                        elif code == '30EZ1' and y+PARENT == rgb.height:
                             footprint[-2:] = 0
                         if not footprint.any():
                             continue
@@ -240,6 +266,8 @@ def main():
     (dest/'manifest.json').write_text(json.dumps({'jaar':2020,'checkpoint_sha256':CHECKPOINT,
         'torch':torch.__version__,'device':args.device,'block':args.block,
         'masker_sha256':digest(args.mask),'afstand_sha256':digest(args.distance),
+        'gebied':args.gebied,'kavels':sorted(geometries),'kaartbladen':list(card_codes),
+        'kavelgeometrie_sha256':digest(args.plots),
         'rasters':products,'kaveloppervlakten_sha256':digest(csv_path),
         'status':'modeluitvoer; onafhankelijke ecologische toets volgt'},indent=2)+'\n')
 
