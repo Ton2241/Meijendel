@@ -13,6 +13,7 @@ import time
 import numpy as np
 import rasterio as rio
 from rasterio.features import rasterize
+from rasterio.vrt import WarpedVRT
 from rasterio.windows import Window, from_bounds, transform
 import torch
 
@@ -140,7 +141,7 @@ def distance_for_parent(dist, lg, xmin, ymax):
     return matlab_round(dist[np.ix_(r0+rows, c0+cols)])
 
 
-def make_bands(rgb, cir, dsm, dtm, mask, dist, y, x):
+def make_bands(rgb, cir, dsm, dtm, mask, dist, y, x, *, check_height=False):
     window = Window(x, y, PARENT, PARENT)
     tr = transform(window, rgb.transform)
     out = np.empty((7, PARENT, PARENT), dtype='uint16')
@@ -148,6 +149,14 @@ def make_bands(rgb, cir, dsm, dtm, mask, dist, y, x):
     out[3] = cir.read(1, window=window)
     surface = height(dsm, y, x, rgb.height, rgb.width)
     terrain = height(dtm, y, x, rgb.height, rgb.width)
+    valid_height = np.ones(surface.shape, dtype=bool)
+    if check_height:
+        valid_height = np.isfinite(surface) & np.isfinite(terrain)
+        for band, source in ((surface,dsm),(terrain,dtm)):
+            if source.nodata is not None:
+                valid_height &= band != source.nodata
+        surface = np.where(valid_height,surface,0)
+        terrain = np.where(valid_height,terrain,0)
     # DSM and CH follow the two separately rounded/saturated MATLAB bands.
     out[4] = matlab_round(np.where(surface > 3427000000, 0, surface)*100)
     with np.errstate(over='ignore', invalid='raise'):
@@ -161,13 +170,14 @@ def make_bands(rgb, cir, dsm, dtm, mask, dist, y, x):
     inside = mask.read(1, window=Window(cols[0],rows[0],cols[-1]-cols[0]+1,rows[-1]-rows[0]+1))
     included = inside[np.ix_(rows-rows[0],cols-cols[0])] == 1
     out[:, ~included] = 0
-    return out, included
+    return out, included, valid_height
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ('checkpoint', 'mask', 'distance', 'plots', 'rgb_cir', 'ahn', 'output'):
         p.add_argument('--'+arg.replace('_', '-'), type=Path, required=True)
+    p.add_argument('--jaar',type=int,choices=(2020,2022,2023,2025),default=2020)
     p.add_argument('--gebied', action='store_true',
                    help='Gebruik de actuele Natura 2000-kavelselectie en de oorspronkelijke GeoTiles-archiefbestanden')
     p.add_argument('--device', choices=('mps', 'cpu'), default='mps')
@@ -179,10 +189,12 @@ def main():
     for key in ('mask', 'distance'):
         project_path(getattr(args, key), 'werkbestanden')
     if args.gebied:
-        archive = ROOT.parent / 'Habitat/Luchtfoto’s/2020'
+        archive = ROOT.parent / 'Habitat/Luchtfoto’s' / str(args.jaar)
         if args.rgb_cir.resolve(strict=True) != archive:
-            p.error('--gebied gebruikt het geregistreerde GeoTiles-archief voor 2020')
+            p.error('--gebied gebruikt het geregistreerde fotoarchief voor het gekozen jaar')
     else:
+        if args.jaar != 2020:
+            p.error('Vervolgjaren gebruiken --gebied')
         project_path(args.rgb_cir, 'bronnen')
     dest = project_path(args.output, 'Resultaten')
     dest.mkdir(mode=0o700, exist_ok=True)
@@ -201,16 +213,37 @@ def main():
     dist = np.load(args.distance)
     if args.device == 'cpu':
         torch.set_num_threads(4)
-    totals = {k:np.zeros(9, dtype='int64') for k in sorted(geometries)}
+    totals = {k:np.zeros(11, dtype='int64') for k in sorted(geometries)}
     card_codes = ('30DN2', '30EZ1', '30EZ2', '30GN1', '30GN2') if args.gebied else ('30EZ1', '30GN1')
     prefix = 'geotiles_' if args.gebied else ''
     products = []
     with rio.open(args.mask) as mask:
         for code in card_codes:
             with ExitStack() as stack:
-                rgb, cir, dsm, dtm = [stack.enter_context(rio.open(path)) for path in (
-                    args.rgb_cir / f'{prefix}RGB_{code}_2020.tiff', args.rgb_cir / f'{prefix}CIR_{code}_2020.tiff',
-                    args.ahn / f'R_{code}.TIF', args.ahn / f'M_{code}.TIF')]
+                def opened(path):
+                    return stack.enter_context(rio.open(path))
+                if args.jaar == 2025:
+                    rgb_raw = opened(args.rgb_cir / 'pdok_2025_ortho25_meijendel_RD_25cm.tif')
+                    cir_raw = opened(args.rgb_cir / 'pdok_2025_ortho25IR_meijendel_RD_25cm.tif')
+                    if rgb_raw.transform != cir_raw.transform or rgb_raw.shape != cir_raw.shape:
+                        raise ValueError('RGB en CIR 2025 moeten hetzelfde rooster hebben')
+                    ref = opened(ROOT.parent / 'Habitat/Luchtfoto’s/2020' / f'geotiles_RGB_{code}_2020.tiff')
+                    rgb, cir = [stack.enter_context(WarpedVRT(src, crs=ref.crs, transform=ref.transform,
+                                    width=ref.width,height=ref.height)) for src in (rgb_raw,cir_raw)]
+                    original_dsm = opened(ROOT.parent / 'Habitat/Hoogte_AHN/2020' / f'R_{code}.TIF')
+                    height_sources = [opened(args.ahn / f'ahn6-{band}.vrt') for band in ('R','M')]
+                    dsm,dtm = [stack.enter_context(WarpedVRT(src, crs=original_dsm.crs,
+                        transform=original_dsm.transform,width=original_dsm.width,
+                        height=original_dsm.height,nodata=-9999)) for src in height_sources]
+                    photo_bounds = rgb_raw.bounds
+                else:
+                    height_prefix = '2023_' if args.jaar in (2022,2023) else ''
+                    rgb, cir, dsm, dtm = [opened(path) for path in (
+                        args.rgb_cir / f'{prefix}RGB_{code}_{args.jaar}.tiff',
+                        args.rgb_cir / f'{prefix}CIR_{code}_{args.jaar}.tiff',
+                        args.ahn / f'{height_prefix}R_{code}.TIF',
+                        args.ahn / f'{height_prefix}M_{code}.TIF')]
+                    photo_bounds = rgb.bounds
                 if rgb.crs.to_epsg() != 28992 or rgb.transform != cir.transform or (rgb.height,rgb.width)!=(25002,20002):
                     raise ValueError('Onverwacht bronrooster luchtfoto')
                 for y in starts(rgb.height, PARENT):
@@ -241,9 +274,17 @@ def main():
                         if not footprint.any():
                             continue
                         begin = time.monotonic()
-                        bands, included = make_bands(rgb,cir,dsm,dtm,mask,dist,y,x)
-                        values = infer_parent(model,bands,(footprint>0)&included,args.device,args.block)
-                        out = dest / f'L1_2020_{code}_{y}_{x}.tif'
+                        bands, included, valid_height = make_bands(rgb,cir,dsm,dtm,mask,dist,y,x,
+                                                                     check_height=args.jaar!=2020)
+                        xs = tr.c + (np.arange(PARENT)+0.5)*0.25
+                        ys = tr.f - (np.arange(PARENT)+0.5)*0.25
+                        photo = ((ys <= photo_bounds.top) & (ys > photo_bounds.bottom))[:,None] & (
+                                 (xs >= photo_bounds.left) & (xs < photo_bounds.right))[None,:]
+                        valid_input = photo & valid_height
+                        if args.jaar!=2020:
+                            bands[:,~valid_input] = 0
+                        values = infer_parent(model,bands,(footprint>0)&included&valid_input,args.device,args.block)
+                        out = dest / f'L1_{args.jaar}_{code}_{y}_{x}.tif'
                         with rio.open(out,'w',driver='GTiff',width=PARENT,height=PARENT,count=1,
                                       crs=rgb.crs,transform=tr,dtype='uint8',nodata=255,
                                       compress='DEFLATE',tiled=True) as target:
@@ -251,25 +292,29 @@ def main():
                         for idx,k in enumerate(geometries,1):
                             vals = values[footprint==idx]
                             totals[k][:7] += np.bincount(vals[vals<7],minlength=7)
-                            totals[k][7] += np.count_nonzero(vals==255)
-                            totals[k][8] += len(vals)
+                            plot = footprint==idx
+                            totals[k][7] += np.count_nonzero(plot & ~included)
+                            totals[k][8] += np.count_nonzero(plot & included & ~photo)
+                            totals[k][9] += np.count_nonzero(plot & included & photo & ~valid_height)
+                            totals[k][10] += len(vals)
                         products.append({'bestand':out.name,'sha256':digest(out)})
                         print(out.name, round(time.monotonic()-begin,1), flush=True)
     with csv_path.open('x') as out:
         writer = csv.writer(out)
         writer.writerow(['kavel','klasse','pixels','ha','pct_kavel'])
         for k, counts in totals.items():
-            if not counts[:7].sum() or counts[:8].sum()!=counts[8]:
+            if not counts[:7].sum() or counts[:10].sum()!=counts[10]:
                 raise ValueError(f'Onvolledige kavel {k}: {counts}')
-            for name,count in zip((*CLASSES,'buiten LGN-masker'),counts):
-                writer.writerow([k,name,count,round(count*0.25**2/10000,6),round(100*count/counts[8],5)])
-    (dest/'manifest.json').write_text(json.dumps({'jaar':2020,'checkpoint_sha256':CHECKPOINT,
+            output_classes = (*CLASSES,'buiten LGN-masker','geen fotodekking','geen geldig DSM/DTM')
+            for name,count in zip(output_classes[:8] if args.jaar==2020 else output_classes,counts):
+                writer.writerow([k,name,count,round(count*0.25**2/10000,6),round(100*count/counts[10],5)])
+    (dest/'manifest.json').write_text(json.dumps({'jaar':args.jaar,'hoogtebron':str(args.ahn),'checkpoint_sha256':CHECKPOINT,
         'torch':torch.__version__,'device':args.device,'block':args.block,
         'masker_sha256':digest(args.mask),'afstand_sha256':digest(args.distance),
         'gebied':args.gebied,'kavels':sorted(geometries),'kaartbladen':list(card_codes),
         'kavelgeometrie_sha256':digest(args.plots),
         'rasters':products,'kaveloppervlakten_sha256':digest(csv_path),
-        'status':'modeluitvoer; onafhankelijke ecologische toets volgt'},indent=2)+'\n')
+        'status':'modeluitvoer; overdraagbaarheid latere opnamejaren nog te beoordelen'},indent=2)+'\n')
 
 
 if __name__ == '__main__':

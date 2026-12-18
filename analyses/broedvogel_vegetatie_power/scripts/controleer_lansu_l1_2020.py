@@ -40,7 +40,7 @@ def compare_zenodo(work, source, ahn):
                     source/f'RGB_{tile}_2020.tiff',source/f'CIR_{tile}_2020.tiff',
                     ahn/f'R_{tile}.TIF',ahn/f'M_{tile}.TIF')]
                 y,x = parent_location(index,rgb.height,rgb.width)
-                bands,_ = make_bands(rgb,cir,dsm,dtm,mask,dist,y,x)
+                bands,_,_ = make_bands(rgb,cir,dsm,dtm,mask,dist,y,x)
                 for n in range(1,5):
                     name=f'{tile}_2020_{index}_{n}'
                     reference=tifffile.imread(images/f'{name}.tiff')

@@ -18,6 +18,30 @@ welk kaartblad de overlappende randcellen van GeoTiles uitvoert.
 Het kaartproduct met de kavel-CSV en vergelijking met de openbare
 2020-kaart staat in `Landbedekking/Resultaten/lansu-L1-2020-gebied-20261218`.
 
+## Vervolgserie 2022, 2023 en 2025
+
+Geef bij de gebiedsrun ook `--jaar 2022`, `--jaar 2023` of
+`--jaar 2025` mee. De checkpoint, LGN2019, afstand tot zee,
+kavelgeometrie, bandschalen en normalisatiewaarden komen uit dezelfde
+keten als de gebiedsrun 2020. In 2022 en 2023 gebruikt de runner de
+oorspronkelijke GeoTiles RGB/CIR per jaar en dezelfde vijf AHN5-paren uit
+`Habitat/Hoogte_AHN/2022-2023`. In 2025 gebruikt de runner de twee
+PDOK-mozaïeken op 25 cm en een AHN6 DSM/DTM-paar. Bouw daarvoor in de
+geregistreerde proefmap `ahn6-R.vrt` en `ahn6-M.vrt` uit de oorspronkelijke
+kilometerbladen uit `Habitat/Hoogte_AHN/2025-2026`, met nodata −9999, en
+geef deze map mee aan `--ahn`. De 2025-pixels worden op de roosters van de
+oorspronkelijke kaartbladen gelezen. Een directe vergelijking van
+controlevensters met de bron bevestigt dat de pixels bij deze stap
+gelijk blijven. De oppervlakte-CSV bewaart ontbrekende foto-invoer,
+hoogte-invoer en buiten-LGN afzonderlijk.
+
+De vergelijkingsresultaten in
+`Landbedekking/Resultaten/lansu-L1-vervolgserie-20261218` gebruiken
+per jaarpaar het snijvlak van geldige modeluitvoer. Bewaar de datum en
+versie van zowel de foto's als de hoogtebron per kavel. Een verschuiving
+van modelklasse is voorlopig een signaal voor beeldcontrole. Eva's
+model is alleen getraind en getoetst op beelden uit 2020.
+
 ## Uitgevoerde L1-proef van 18 december 2026
 
 Eva leverde epoch 704 van haar zevenbandsmodel. De run met dit checkpoint
