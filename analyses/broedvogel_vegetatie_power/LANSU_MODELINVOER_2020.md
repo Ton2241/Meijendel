@@ -1,5 +1,24 @@
 # Voorbereiding Lansu-modeltoets 2020
 
+## Uitgevoerde L1-proef van 18 december 2026
+
+Eva leverde epoch 704 van haar zevenbandsmodel. De run met dit checkpoint
+staat op T7 onder `Meijendel data/Landbedekking/Resultaten/lansu-L1-2020-20261218`.
+De uitvoer bevat acht rasters, een gezamenlijk QGIS-raster, oppervlakten per
+kavel en band- en dekkingscontroles. De vijf kavels beslaan 183,00 ha, waarvan
+179,35 ha is geclassificeerd. Onafhankelijke lokale validatie staat open.
+
+Gebruik `bash analyses/broedvogel_vegetatie_power/scripts/run_lansu_l1_2020.sh lansu-L1-2020-YYYYMMDD`
+met een nieuwe proefnaam. De runner leest uit `bronnen`, werkt in
+`werkbestanden` en schrijft naar `Resultaten`. De oorspronkelijke
+reconstructie met LGN2020 hieronder is de vergelijkingsvariant. De L1-run
+gebruikt de officiële LGN2019-kaartdienst op 5 m. Uit de klasse-informatie
+zijn het masker en de afstand tot zout water gereconstrueerd. De twee
+AHN4-banden waren op alle gemeenschappelijke pixels van vijf openbare
+referentiekwarten identiek. Eva’s originele afstandsmatrix en de LGN-deeltegels
+ontbreken in de levering. RGB, NIR, afstand en maskerranden vertonen gemeten
+verschillen. Het lokale leesmij-bestand legt ze vast.
+
 ## Uitkomst
 
 De lokale modelinvoer is voorbereid voor vijf aaneengesloten buitenduinplots:
