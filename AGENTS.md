@@ -29,6 +29,19 @@ sectie `Proefomgevingen uitsluitend op T7`, inclusief het T7-register,
 SHA-256-bewijs, afrond- en opruimcriteria en de bestaande Linux-overgangsuitzondering.
 Verwijder nooit ongericht of automatisch proef- of herstelgegevens.
 
+## Vaste opslag voor het landbedekkingsproject
+
+Afspraak van Ton, 18 december 2026. De vaste projectmap is
+`/Volumes/T7 Data/Home_Ton/Meijendel data/Landbedekking`.
+Bewaar bronleveringen, documentatie en leeswijzers in `bronnen`, werkbestanden
+in `werkbestanden` en tussentijdse en definitieve uitvoer in `Resultaten`.
+Gebruik per levering of proef een herkenbare submap. Controleer de T7-mount
+en registreer herkomst, locatie en controlebewijs. Gebruik de oude proefpaden
+alleen als verwijzing naar bestaande bestanden. Houd bronarchieven voor andere
+projecten op hun eigen plaats en verwijs ernaar bij hergebruik. Versiebeheerde
+code en projectdocumentatie blijven in Git. Eva Lansu’s aanvullende levering
+blijft afgeschermd op T7 en mag zonder overleg met haar niet worden verspreid.
+
 ## Lokale uitvoercontext is verplicht
 
 - Voer `/Users/ton/Documents/GitHub/VWG_Project/scripts/workspace_preflight.sh`
