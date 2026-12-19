@@ -1,6 +1,6 @@
 # Bronregister ecologische gegevens Meijendel
 
-**Stand: 18 december 2026.**
+**Stand: 19 december 2026.**
 
 **Opslagwijziging van 23 oktober 2026.** De 32.353 openbare NDFF-moswaarnemingen uit 1940–2025 en 28.643 openbare NDFF-korstmoswaarnemingen uit 1936–2025 zijn als volledige bronregels naar `Meijendel.mossen_waarneming` en `Meijendel.korstmossen_waarneming` verhuisd. Op dat moment bleven 749.834 openbare regels in `ndff_open_waarneming`. Een smal register verbindt de 810.830 unieke openbare identiteiten met precies één fysieke tabel; het bewaart geen tweede volledige waarneming. De vroegere ID-only-tabellen `ndff_mossen` en `ndff_korstmossen` zijn verwijderd. De afzonderlijke BLWG-formulieren en hun resultaten, de bestaande PQ-kwalificaties en de afgeschermde exacte geometrieën zijn behouden. Dit was een opslagverbetering, geen nieuwe bron of bewijs voor extra trends.
 
@@ -981,7 +981,7 @@ Delpher, gerichte deelgebiedzoekslag op 12 november 2026. Elf krantentreffers ui
 
 ## 4. Ontvangen leveringen en verwachte aanvullingen
 
-**Vlindergegevens.** Tove van der Weerd leverde op 16 november 2026 vier bestanden voor Meijendel & Berkheide. De originele routekaart (HTML) en drie CSV’s staan in `/Volumes/T7 Data/Home_Ton/Meijendel data/Vlinderstichting`. Het soortenbestand bevat 8.714 unieke combinaties van telobject, jaar en soortcode, verdeeld over 17 telobjecten en 57 soortcodes in 1990–2026. Daarvan hebben 3.065 combinaties jaarcijfer nul en 5.649 een positief jaarcijfer. Een jaarcijfer is een schatting bij wekelijkse telling, rekening houdend met de vliegtijd en de feitelijke bezoeken. De leverancier beschreef een nulwaarde als een getelde situatie zonder waarneming; de latere vergelijking met de ruwe tellingen toont dat dit niet voor elke jaarwaarde geldt (zie hieronder). De twee routejaaroverzichten bevatten elk 45 objectregels (17 dagvlinders, 14 nachtvlinders en 14 libellen) en 334 gevulde objectjaarcellen over 1990–2026. Het ene bevat bezoekaantallen, het andere ruwe totalen. Lege combinaties blijven onbekend tot hun betekenis is vastgesteld. Tove komt in de week van 16 november terug op de beschikbaarheid van soortspecifieke nachtvlinder- en libellengegevens.
+**Vlindergegevens.** Tove van der Weerd leverde op 16 november 2026 vier bestanden voor Meijendel & Berkheide. De originele routekaart (HTML) en drie CSV’s staan in `/Volumes/T7 Data/Home_Ton/Meijendel data/Vlinderstichting`. Het soortenbestand bevat 8.714 unieke combinaties van telobject, jaar en soortcode, verdeeld over 17 telobjecten en 57 soortcodes in 1990–2026. Daarvan hebben 3.065 combinaties jaarcijfer nul en 5.649 een positief jaarcijfer. Een jaarcijfer is een schatting bij wekelijkse telling, rekening houdend met de vliegtijd en de feitelijke bezoeken. De leverancier beschreef een nulwaarde als een getelde situatie zonder waarneming; de latere vergelijking met de ruwe tellingen toont dat dit niet voor elke jaarwaarde geldt (zie hieronder). De twee routejaaroverzichten bevatten elk 45 objectregels (17 dagvlinders, 14 nachtvlinders en 14 libellen) en 334 gevulde objectjaarcellen over 1990–2026. Het ene bevat bezoekaantallen, het andere ruwe totalen. Lege combinaties blijven onbekend tot hun betekenis is vastgesteld. Tove kondigde op 16 november navraag aan naar soortspecifieke nachtvlinder- en libellengegevens. Ton bedankte op 17 november om 16.25 uur, meldde de naamcorrectie van route 638 en vroeg naar Voorlindenroute 1764 en het nuljaarcijfer van route 4439. Bij de controle van ontvangen en verzonden Thunderbird-mail op 17 december is geen later antwoord of aanvullende levering gevonden. De eerste levering is afgehandeld; alleen deze aanvullende vragen blijven open, ter beoordeling met Ton op 18 december om 09.00 uur.
 
 **Ruimtelijke toets, 16 november 2026.** De routekaart is in RD vergeleken met `meijendel_ruimtelijke_lagen.gpkg`, basisgebiedversie `2026-09-24.3`. Van de zeventien dagvlindertelobjecten liggen negen getekende lijnroutes volledig binnen het Meijendel-basisgebied: Parnassiapad, Het Scheepje, Bierlap – dagvlinderroute 638 (bronlabel Hertenkamp), Helmduinen, Violenwater, Kijfhoekhoogte, Sprang A, De Klip en Vallei Meijendel Eikenpage. De twintig kaartpunten van Vallei Meijendel en het ene punt van de soortgerichte Bierlap-telling van Groot dikkopje liggen eveneens binnen de grens; hun volledige looptraject is daarmee niet bewezen. De zes overige telobjecten liggen erbuiten: Pan van Persijn, Berkheide NO, Berkheide Zuid, Lentevreugd en beide Hertenwei-routes. Sprang A ligt volledig binnen het basisgebied, maar ongeveer 94% van de getekende route binnen het afzonderlijke Natura 2000-deelgebied.
 
@@ -999,7 +999,7 @@ Delpher, gerichte deelgebiedzoekslag op 12 november 2026. Elf krantentreffers ui
 
 **Vastgelegde NDFF-routejaarkoppelingen, 17 november 2026.** Na de fysieke verhuizing hebben 78.500 van de 80.998 vlinderregels met protocol 03.201 een aannemelijke koppeling met een opgeslagen Tove-routejaar; dit zijn 77.944 dagvlinderregels en 556 positieve nachtvlinderregistraties tijdens dagvlinderbezoeken. Voor 94 Eikenpage-regels ontbreekt in de geselecteerde Tove-gegevens het betreffende routejaar. Dit verklaart het verschil met de eerdere vergelijking van 78.038 passende dagvlinderregels: die 94 Eikenpage-regels leken toen ten onrechte bij de algemene Vallei-route 4588 te passen. De 2.219 dagvlinderregels van NDFF-routefamilie 7 zijn aannemelijk verbonden met de gepubliceerde historische route Voorlinden 1764, maar Tove leverde voor Voorlinden geen telobject of jaarcijfers. Van 185 dagvlinderregels is geen route reconstrueerbaar. Van de 3.280 libellenregels met protocol 07.201 zijn 2.403 aannemelijk aan één Tove-locatiejaar gekoppeld; 526 vallen binnen een van twee niet te onderscheiden Hertenkamp-poelen en 351 hebben geen routekoppeling. Andere vlinder- en libellenprotocollen blijven als bronwaarneming in de nieuwe soortgroeptabellen, zonder door deze verhuizing een Tove-meetnetkoppeling te krijgen. Deze relaties identificeren geen afzonderlijk oorspronkelijk bezoek en leveren geen extra nulwaarnemingen op.
 
-**Koppeling en resterende toets.** De oorspronkelijke bronlabels, routegeometrieën, jaren en ruwe totalen verbinden tien NDFF-routefamilies aannemelijk met de elf geselecteerde Tove-telobjecten. Familie 3 omvat waarschijnlijk zowel de algemene Vallei-route 4588 als de aparte Eikenpage-route 5169. De overeenkomst voor code 638 betreft het bronlabel ‘Hertenkamp’, niet de geografische ligging bij Hertenkamp M105. Voorlinden, NDFF-familie 7, ontbreekt als telobject in deze levering. De `countobject_id`-waarden van De Vlinderstichting zijn niet dezelfde nummers als de eerder aan NDFF-families gekoppelde routenummers. Gebruik de primaire jaarcijfers daarom niet naast de corresponderende NDFF-reconstructie als onafhankelijke tellingen; een exacte recordkoppeling is nog niet bewezen. De 57 broncodes zijn in de volledige levering eenduidig aan 36 Nederlandse soortnamen te koppelen; de ingevoerde selectie omvat 56 codes en 35 namen. Bij een uitgebreide code geven alle cijfers vóór de laatste drie dezelfde basissoortcode aan. Geen basiscode verwijst naar twee namen en geen naam naar twee basiscodes. De gecontroleerde koppeltabel staat op T7 in `Proefomgevingen/vlinder-soortcodes-2026-11-16/soortcode_naam_koppeling.csv`. Bij 19 soorten komt één code voor; bij 17 soorten komen meerdere codevarianten voor, in 2.745 telobject-jaar-soortcombinaties van de volledige levering. De Vlinderstichting beschrijft jaarcijfers per soort en generatie; dit ondersteunt de interpretatie van codevarianten als onderdelen van de jaarreeks, maar de exacte betekenis van de suffixen en korte basiscodes blijkt niet uit deze levering. Gebruik jaarcijfers daarom voorlopig per oorspronkelijke soortcode en tel codevarianten niet automatisch op tot één soortjaarcijfer. De soortidentiteit is gekoppeld via het centrale taxonregister; deze koppeling bepaalt de betekenis van codevarianten niet. Van de 7.209 regels op de negen trendkandidaten tot en met 2025 hebben er 426 `ntell` gelijk aan één of twee; beoordeel hun rol in de jaarcijferberekening vóór formele soorttrends. Volgens [De Vlinderstichting](https://assets.vlinderstichting.nl/docs/d0bfe72a-f500-46e0-a0c4-6680680f22a6.pdf) drukt een jaarcijfer vlinderweken uit, geen aantallen verschillende individuen. Ton behandelt de nullen voorlopig als echte nullen van de jaar-score: gezocht, maar geen positieve score. Dit zegt niets over de ruwe bezoekwaarnemingen. Op Bierlap-route 4439 zijn in 2025 bij één bezoek 33 Groot dikkopjes geteld terwijl het jaarcijfer nul is. Vraag Tove in de dankmail of dit komt doordat de vereiste drie bezoeken ontbraken. De geselecteerde jaargegevens zijn geïmporteerd; leg gebruiksrechten vast vóór extern gebruik.
+**Koppeling en resterende toets.** De oorspronkelijke bronlabels, routegeometrieën, jaren en ruwe totalen verbinden tien NDFF-routefamilies aannemelijk met de elf geselecteerde Tove-telobjecten. Familie 3 omvat waarschijnlijk zowel de algemene Vallei-route 4588 als de aparte Eikenpage-route 5169. De overeenkomst voor code 638 betreft het bronlabel ‘Hertenkamp’, niet de geografische ligging bij Hertenkamp M105. Voorlinden, NDFF-familie 7, ontbreekt als telobject in deze levering. De `countobject_id`-waarden van De Vlinderstichting zijn niet dezelfde nummers als de eerder aan NDFF-families gekoppelde routenummers. Gebruik de primaire jaarcijfers daarom niet naast de corresponderende NDFF-reconstructie als onafhankelijke tellingen; een exacte recordkoppeling is nog niet bewezen. De 57 broncodes zijn in de volledige levering eenduidig aan 36 Nederlandse soortnamen te koppelen; de ingevoerde selectie omvat 56 codes en 35 namen. Bij een uitgebreide code geven alle cijfers vóór de laatste drie dezelfde basissoortcode aan. Geen basiscode verwijst naar twee namen en geen naam naar twee basiscodes. De gecontroleerde koppeltabel staat op T7 in `Proefomgevingen/vlinder-soortcodes-2026-11-16/soortcode_naam_koppeling.csv`. Bij 19 soorten komt één code voor; bij 17 soorten komen meerdere codevarianten voor, in 2.745 telobject-jaar-soortcombinaties van de volledige levering. De Vlinderstichting beschrijft jaarcijfers per soort en generatie; dit ondersteunt de interpretatie van codevarianten als onderdelen van de jaarreeks, maar de exacte betekenis van de suffixen en korte basiscodes blijkt niet uit deze levering. Gebruik jaarcijfers daarom voorlopig per oorspronkelijke soortcode en tel codevarianten niet automatisch op tot één soortjaarcijfer. De soortidentiteit is gekoppeld via het centrale taxonregister; deze koppeling bepaalt de betekenis van codevarianten niet. Van de 7.209 regels op de negen trendkandidaten tot en met 2025 hebben er 426 `ntell` gelijk aan één of twee; beoordeel hun rol in de jaarcijferberekening vóór formele soorttrends. Volgens [De Vlinderstichting](https://assets.vlinderstichting.nl/docs/d0bfe72a-f500-46e0-a0c4-6680680f22a6.pdf) drukt een jaarcijfer vlinderweken uit, geen aantallen verschillende individuen. Ton behandelt de nullen voorlopig als echte nullen van de jaar-score: gezocht, maar geen positieve score. Dit zegt niets over de ruwe bezoekwaarnemingen. Op Bierlap-route 4439 zijn in 2025 bij één bezoek 33 Groot dikkopjes geteld terwijl het jaarcijfer nul is. Ton vroeg Tove op 17 november al naar de betekenis van deze nul; geen tweede dankmail opstellen. Het antwoord is bij de mailcontrole van 17 december nog niet gevonden. De geselecteerde jaargegevens zijn geïmporteerd; leg gebruiksrechten vast vóór extern gebruik.
 
 **Overige meetnetten:** de overige aangeschreven bronorganisaties hebben op 25 september 2026 nog niet inhoudelijk gereageerd. Nieuwe leveringen worden niet automatisch geïmporteerd, maar eerst gecontroleerd op dekking, sleutels, nullen, inspanning en overlap.
 
@@ -1007,7 +1007,7 @@ Delpher, gerichte deelgebiedzoekslag op 12 november 2026. Elf krantentreffers ui
 
 NDFF / Marie Bekker — ticket 59072 afgehandeld op 21 november 2026. Marie antwoordde op 20 november om 12.14 uur Nederlandse tijd dat de door haar gecontroleerde paddenstoelenmeetnetwaarnemingen geen gekoppelde looproutes of zoekgebieden bevatten. Het antwoord noemt geen aantal gecontroleerde records of afgebakende jaren; dit is geen aanvullende gegevenslevering. De NDFF-API kan in het algemeen een looproute of zoekgebied als GPS-geometrie meeleveren, maar kent volgens Marie geen afzonderlijk veld voor de registratie van een bezoek. Een bezoek is hoogstens indirect afleidbaar uit een meegeleverde route en de tijdstippen van de waarnemingen; voor de door haar gecontroleerde meetnetwaarnemingen ontbreekt die route-informatie. Daarmee levert dit antwoord geen basis om ontbrekende bezoeken, meetinspanning of nulwaarnemingen te reconstrueren of de bestaande trendtoelating te verruimen. Ton bedankte Marie op 20 november om 20.57 uur; er staat voor dit ticket geen vervolgvraag open. De achterhaalde controle van 4 december is uit de ToDo en iCloud Agenda verwijderd. De bestaande gegevens en beoordelingen in Meijendel en Meijendel_bronnen en de overige kandidaatbronnen blijven ongewijzigd. Bron: ontvangen NDFF-antwoord en Tons verzonden bedankmail in Thunderbird, beide van 20 november 2026, onderwerp Ontbrekende data in de NDFF (#59072).
 
-Haags Gemeentearchief / Michael Mellema — antwoord van 24 november 2026. De aanvraag van 13 oktober, herhaald op 13 november, betreft twintig inventarisnummers uit archief 0395-01 (Duinwaterleiding ’s-Gravenhage): 3808–3809, 3811, 3852, 3857, 3972, 3978–3982, 3986, 3990–3993 en 3998–4001. De beschrijvingen beslaan 1951–1989 en betreffen onder meer toegangsregelingen, terreinafscheidingen, paden en vergunningen. De stukken zijn kandidaatbronnen voor de historische toegankelijkheid van Meijendel; inhoud, kaarten, geografische precisie en gebruiksrechten zijn nog niet beoordeeld door inzage. Michael meldt dat nog geen inzagetermijn bekend is en acht beschikbaarheid in 2026 niet realistisch. Hij adviseert begin 2027 opnieuw contact op te nemen. De controle in ToDo en iCloud Agenda is daarom verplaatst van 11 december naar 4 januari 2027 om 09.15 uur: eerst nieuw bericht controleren, daarna met Ton een vervolgbericht beoordelen. Er is geen levering of bezoekdatum bevestigd. De stukken zijn niet opgenomen in Meijendel of Meijendel_bronnen; bestaande gegevens, analysetoelatingen en overige kandidaatbronnen blijven ongewijzigd. Het originele antwoord blijft lokaal in Thunderbird bewaard.
+Haags Gemeentearchief / Michael Mellema — antwoord van 24 november 2026. De aanvraag van 13 oktober, herhaald op 13 november, betreft twintig inventarisnummers uit archief 0395-01 (Duinwaterleiding ’s-Gravenhage): 3808–3809, 3811, 3852, 3857, 3972, 3978–3982, 3986, 3990–3993 en 3998–4001. De beschrijvingen beslaan 1951–1989 en betreffen onder meer toegangsregelingen, terreinafscheidingen, paden en vergunningen. De stukken zijn kandidaatbronnen voor de historische toegankelijkheid van Meijendel; inhoud, kaarten, geografische precisie en gebruiksrechten zijn nog niet beoordeeld door inzage. Michael meldt dat nog geen inzagetermijn bekend is en acht beschikbaarheid in 2026 niet realistisch. Hij adviseert begin 2027 opnieuw contact op te nemen. De controle in ToDo en iCloud Agenda is daarom verplaatst van 11 december naar 4 januari 2027 om 09.15 uur: eerst nieuw bericht controleren, daarna met Ton een vervolgbericht beoordelen. Er is geen levering of bezoekdatum bevestigd. De stukken zijn niet opgenomen in Meijendel of Meijendel_bronnen; bestaande gegevens, analysetoelatingen en overige kandidaatbronnen blijven ongewijzigd. Ton vroeg op 2 december aanvullend naar inmeetkaarten, veldschetsen en nummerlijsten van de permanente vegetatieproefvlakken uit 1952–1953, of de vermoedelijke archiefhouder. De mailcontrole van 17 december vond geen later antwoord. Beide vragen staan samen voor 4 januari om 09.15 uur in ToDo en iCloud. De originele correspondentie blijft lokaal in Thunderbird bewaard.
 
 ## 5. Bronnen die niet verder worden uitgewerkt
 
@@ -1063,7 +1063,153 @@ Het doel is niet zoveel mogelijk regels importeren, maar per bron de kortste rou
 
 **Boerboom-archief en vervolgpublicaties, kandidaatbronnen.** [Schatten voor de natuur, sectie Persoonlijke archieven](https://www.synbiosys.alterra.nl/LVD2/doc/schattenvoordenatuur.pdf#page=27), vermeldt twee in Wageningen teruggevonden dozen ‘Boerboom’ en betrekt die op zijn permanente kwadraten. Huidige vindplaats, inventarisnummer en inhoud zijn niet bevestigd. [Holland’s Duinen 83, pp. 29–30](https://edepot.wur.nl/643027#page=13), verwijst naar De Bonte (1998), *De vegetatie-ontwikkeling in Meijendel beschreven aan de hand van 54 Permanente Quadraten* (Rapport DZH, 37 pp., tien bijlagen) en Lammers (2015), *The effect of large grazers on vegetation succession in dry dunes* (Wageningen UR, NCP-70424). De rapporten zelf zijn niet ingezien. De aantallen 52 aangelegde kwadraten, 54 in de rapporttitel en 41 in de gepubliceerde selectie zijn geen bewijs dat dezelfde vlakken zijn bedoeld.
 
-**Eerstvolgende controle.** Ton heeft op 4 december 2026 de Meijendel-uitsnede van de Alterra-inventaris en de vindplaats van het Boerboom-archief al bij Stephan Hennekens (WUR) nagevraagd. De antwoordcontrole staat op 14 januari 2027 om 09.00 uur in Agenda. Vergelijk bij ontvangst de vroegste provinciale positie en de volledige locatiegeschiedenis met de oorspronkelijke vlakcode, kaart, afmetingen en heropnamedata. Beoordeel daarnaast de meetmethode en mogelijke dubbeltellingen. De provinciale controle van 4 januari 2027 blijft afzonderlijk gepland.
+**Eerstvolgende controle.** Ton heeft op 4 december 2026 de Meijendel-uitsnede van de Alterra-inventaris en de vindplaats van het Boerboom-archief al bij Stephan Hennekens (WUR) nagevraagd. Hennekens antwoordde op 7 december en verwees naar Maarten Werink/Dunea, waar de Boerboom-gegevens volgens hem waarschijnlijk liggen; bezit, volledigheid en levering zijn daarmee niet bevestigd. De iCloud-afspraak van 14 januari 2027 om 09.00 uur betreft nu de interne beoordeling van deze verwijzing, bestaande lokale bronnen en de aanvullende archiefvraag van 2 december. Geen WUR-rappel of nieuw extern verzoek. Vergelijk bij ontvangst de vroegste provinciale positie en de volledige locatiegeschiedenis met de oorspronkelijke vlakcode, kaart, afmetingen en heropnamedata. Beoordeel daarnaast de meetmethode en mogelijke dubbeltellingen. De provinciale controle van 4 januari 2027 blijft afzonderlijk gepland.
+
+#### Historische PQ-koppelcontroles van 6–18 december 2026
+
+Gerichte alleen-lezen toets, 6 december 2026: voor de opname van historisch
+PQ 35 uit 1981 ([Weeda, tabel 3, kolom 10](https://www.dunea.nl/duinen/-/media/bestanden/duinen/hollands-duinen/hollandsduinen-nummer-59-dunea.pdf#page=19))
+zijn 11 provinciale en 470 LVD-opnamen uit dat jaar gescreend op vijf
+kenmerkende soorten. Provinciaal komen maximaal drie van de vijf samen voor.
+Eén LVD-opname bevat alle vijf, maar de bedekking van twee dominante soorten
+wijkt sterk af. Deze toets identificeert de gepubliceerde opname niet.
+Zoek het oorspronkelijke opnameformulier van F. van der Meulen uit 1981 of
+de veldkaart van PQ 35 voordat de negen oudere opnamen aan een latere reeks
+worden gekoppeld.
+
+Voor Dunea-proefvlakken 82a en 82b ([bijlage 1b](https://nora.nerc.ac.uk/id/eprint/528695/1/N528695BK.pdf#page=112))
+bevat LVD geen opname met een datumvenster dat 1 of 6 juli 2015 omvat.
+Provinciaal zijn er vier opnamen op 1 juli, maar die bevatten maximaal twee
+van tien vooraf geselecteerde soorten van 82a; op 6 juli is er geen opname.
+Deze afzonderlijke toets levert geen koppeling op. Geen gegevens gewijzigd.
+
+Zoek ook Boerbooms manuscript uit 1952, [Verslag vegetatieonderzoek Meijendel](https://edepot.wur.nl/192231#page=83)
+(bibliografische verwijzing bij Doing; geen zelfstandig Zotero-item gevonden).
+
+Avondcontrole 6 december 2026: [Delpher-pagina MMKB29:019897000:00105](https://www.delpher.nl/nl/boeken/view?identifier=MMKB29%3A019897000%3A00105)
+en KB-resolver niet leesbaar in de webcontrole; scan niet ingezien.
+De gerichte openbare zoeking op PQ 35 en F. van der Meulen leverde geen
+veldkaart of opnameformulier op. De Leidse online collectiegids was niet
+doorzoekbaar via de webcontrole; geen uitsluiting van Leids archiefbezit.
+Volgende stap: raadpleeg de scan via de Delpher-viewer en zoek op de
+oorspronkelijke documenttitel naar de eventuele archiefreeks.
+
+Avondcontrole 7 december 2026: [Gerrits & Hemerik (2022), figuur 1 en beschrijving supplement 2](https://pure.knaw.nl/ws/portalfiles/portal/752309225/Gerrits_Hemerik_2022.pdf#page=5)
+en de [WUR-datasetbeschrijving](https://research.wur.nl/en/datasets/meijendel-research-1953-1960/)
+beschrijven locaties van vangblikken, niet afgebakende vegetatie-PQ's.
+Het artikel noemt een voorgenomen overdracht van veldmappen aan Naturalis;
+de huidige vindplaats en een gedeelde kaart met vegetatie-PQ's zijn niet vastgesteld.
+[Holland's Duinen 84, p. 32–33](https://www.dunea.nl/duinen/-/media/bestanden/duinen/hollands-duinen/dunea---hollands-duinen-nummer-84.pdf#page=32)
+beschrijft bij Boerhaave gedeponeerde stukken uit 1923–1938, niet de reeks vanaf 1952.
+[De Bonte e.a. (1999), pp. 60–61](https://spicosa-inline.databases.eucc-d.de/files/documents/00000511_C5.059-68.pdf#page=2)
+geeft voor 19 historische vlakken de oppervlaktespreiding (24–360 m²),
+geen begrenzing per vlak. Geen koppeling of nieuw bruikbaar aanknopingspunt.
+Zoek verder naar de originele vegetatieveldkaart of de provinciale sleutel;
+gebruik de Naturalis-route alleen als een inventaris expliciet vegetatiekaarten noemt.
+
+Broncontrole 8 december 2026: de [Wageningse inventaris van 1974, PDF p. 57](https://edepot.wur.nl/290969#page=57)
+vermeldt bij de toenmalige afdeling Vegetatiekunde en Plantenoecologie
+**30G-1953a** (Bierlap, Coops en Ten Zeldam-Hartelust, 1:2.300,
+Mededelingen Meyendel-Comité nr. 15) en **30G-1958a** (vier ingemeten
+kaarten, S. van der Werf, Wassenaar, 1:100, met bijbehorend rapport).
+Zoekingen op beide nummers en Coops' titel leverden geen lokaal Zotero-item op.
+Dit zijn historische catalogusnummers, geen bevestigde huidige signaturen.
+De kaarten en het rapport zijn niet ingezien; voor 1958 is de precieze
+ligging en het eventuele verband met het Schierbeek-transect open.
+Zoek de originele bladen en het rapport; toets legenda en randen op
+proefvlaknummers, maatvoering en herkenbare punten. Pas daarmee kan
+worden nagegaan of oude en provinciale opnamen hetzelfde begrensde vlak
+betreffen. De originele opname van PQ 35 uit 1981 blijft de directe route
+voor dat vlak. Geen nieuw bericht aan WUR; controle op 14 januari blijft staan.
+
+Avondcontrole 9 december 2026: de [inventaris van 1962, PDF pp. 19–20](https://edepot.wur.nl/278494#page=19)
+beschrijft naast de Bierlap-kaart ook Boerbooms gebiedsdekkende overzichtskaart
+**30-E, 1** uit 1955 (1:5.000, twee bladen; tevens op kaartblad 30-G).
+[Boerboom (1958), PDF p. 45](https://edepot.wur.nl/393288#page=45)
+maakt onderscheid tussen die overzichtskartering en de 1:1.000-kartering in de
+Bierlap door Coops en Ten Zeldam-Hartelust. Verwar de overzichtskaart niet
+met een inmeetkaart van permanente proefvlakken. Gerichte titel- en
+catalogusnummerzoekingen leverden geen origineel blad van de twee eerder
+gemelde kaartnummers op. Zoek voor 30G-1953a ook bij Boerboom en Coops,
+Jaarboek Die Haghe 1958, pp. 1–12, en controleer eventuele losse kaartbijlagen.
+Geen aanvullende proefvlakgrens of koppelsleutel vastgesteld.
+
+Broncontrole 11 december 2026: de [kaartinventaris, p. 19](https://edepot.wur.nl/278494#page=19)
+koppelt **30G-1953a** aan Boerboom en Coops, *Vegetatie en landschap van de Bierlap*.
+De [bibliografie van Doing, p. 79](https://natuurtijdschriften.nl/pub/552849/WEN1966015001003.pdf#page=33)
+identificeert de herdruk als *Belmontia II (Ecology)* 5 (1960), nr. 22, pp. 1–12.
+De [Weense collectielijst, PDF p. 52](https://services.phaidra.univie.ac.at/api/object/o%3A73339/get#page=52)
+noemt aflevering 5, signatuur **3915**. De [bibliotheek vermeldt een kopieroute](https://www.zoobot.org/nutzung-und-katalog/).
+Geen titel- of kaarttreffer in lokaal Zotero; geen scan gezien en niet bevestigd
+dat het Weense exemplaar de losse kleurenkaart bevat. Vraag bij een eventuele
+kopie expliciet ook om het kaartblad met legenda, randen en schaal; toets daarna
+op ingetekende of ingemeten proefvlakgrenzen. Als het alleen vegetatie-eenheden
+toont, geen koppeling aan een provinciaal PQ aannemen. Niets aangevraagd;
+dit is een route naast de inmiddels door WUR beantwoorde vraag en buiten het Haagse depot.
+
+Avondcontrole 11 december 2026: [CiNii AA00559668](https://ci.nii.ac.jp/ncid/AA00559668)
+noemt twee Japanse series waarvan de jaargangreeksen aflevering 5 omvatten;
+geen afzonderlijke bijlage of scan geregistreerd. Via gerichte zoekingen op
+de Nederlandse titel, jaarboek en Mededeling nr. 15 geen digitaal artikel of
+los kaartblad teruggevonden. Een geïndexeerde antiquariaatsvermelding voor het
+jaarboek bleek niet terug te vinden op de actuele pagina. De Weense vindplaats
+blijft de concreetste kopieroute; nog geen kaart of koppeling vastgesteld.
+
+Broncontrole 12 december 2026: [Langbroek (2015), pp. 38–40](https://www.dunea.nl/duinen/-/media/bestanden/duinen/hollands-duinen/hollandsduinen-nummer-65-dunea.pdf#page=40)
+herkarteerde in 2013 twee aan stenen hoekpalen herkenbare Schierbeek-PQ’s
+op het oude vlak: **PQ 46** (Bierlap, 50 × 50 m) en **PQ 47** (zeereep,
+50 × 100 m, verdeeld in twee helften). Het derde vlak bij Snellenberg werd
+niet teruggevonden. De publicatie bevestigt ingescande kaarten uit 1925/1926
+en digitalisering van de kartering uit 2013 in ArcGIS; de tussentijdse
+opnamen uit 1950–1960, 1975 en 1985 waren onvolledig en zijn niet gebruikt.
+De [kaartinventaris, pp. 22 en 57](https://edepot.wur.nl/290969#page=57)
+identificeert de drie ingemeten Schierbeekbladen als **30G-1925a**.
+Volgende controle: vergelijk de bestaande ArcGIS-geometrieën en hoekpunten
+met de provinciale grenzen en, indien teruggevonden, met de 1958-bladen
+(30G-1958a) en de bewaard gebleven tussenopnamen; verifieer daarbij ook welk
+deel exact is bezocht en hoe is gemeten. Schierbeek is een oudere reeks:
+geen bewezen relatie met de in 1953 gemelde KNNV-proefvlakken of met de
+provinciale codes. Herkartering van hetzelfde vlak is wel al gedocumenteerd.
+
+Avondcontrole 13 december 2026: geen naar Schierbeek of Langbroek benoemd
+bestand in de canonieke projectmap en geen openbare ArcGIS-levering gevonden
+via gerichte zoekingen op auteur, proefvlaknummers en jaartal.
+[Een halve eeuw onderzoek, PDF p. 8](https://edepot.wur.nl/643027#page=8)
+verwijst naar Langbroek maar noemt voor de zeereep 50 × 150 m, tegenover
+50 × 100 m voor het in 2013 in twee helften beschreven PQ 47. De teksten
+bepalen niet of dit een verschil in begrenzing, een deelvlak of een
+vergissing is. Vergelijk bij ontvangst de oorspronkelijke hoekkaarten
+(30G-1925a) met de ingemeten 2013-contour; gebruik afmetingen of labels
+intussen niet als automatische koppelsleutel. Geen nieuwe match.
+
+Broncontrole 15–16 december 2026: [Van der Hagen en Van Gennip (2003),
+p. 36, PQ-onderzoek](https://stratiotes.net/content/uploads/2024/12/2003-MEIJENDEL.pdf#page=3)
+beschrijven Boerbooms kwelplasdeel **PQ 22C** vanaf 1953. Het ligt westelijk
+van infiltratieplas 20.1 ([KWR-kaart, PDF p. 73](https://api2.kwrwater.nl/uploads/Mededeling%20114%20Natuurwaarden%20en%20waterwinning%20in%20de%20duinen.pdf#page=73));
+dit is een plaatsaanwijzing, geen ingemeten grens. Tussen 1959 en 1969 werd
+deel C in drie en later vijf subvlakken opgesplitst. Het verslag verwijst naar
+**bijlage 10 van De Bonte (1998)**. Het rapport staat als kandidaat in het
+bronregister; de bijlage is niet gevonden via de titelzoeking in Zotero
+en het project. Een tekstzoeking bij [Boerboom (1960), pp. 32–43](https://natuurtijdschriften.nl/pub/493359/DLN0630320432.pdf)
+geeft geen teksttreffer voor 20.1, kwadraten of proefvlak. Zoek bijlage 10
+en eventuele bijbehorende kaart; vergelijk daarna het feitelijk opgenomen
+vlak en de provinciale grenzen. Heel 22, deel C en afzonderlijke subvlakken
+niet samenvoegen zonder bewezen gelijke begrenzing. Geen provinciale of
+KNNV-koppeling bevestigd. Het spoor is op 15 december gemeld.
+
+Broncontrole 18 december 2026: [Kuiters e.a. (2009), pp. 1054, 1056 en 1062](https://doi.org/10.1111/j.1654-1103.2009.01103.x)
+gebruikten 35 Meijendelse proefvlakken met opnamen uit 1952–2004.
+Figuur 1 publiceert proefvlaknummers, waaronder **421–425**. De figuur
+plaatst vlakken naar soortensamenstelling; het is geen geografische kaart.
+Volgens het dankwoord leverde Duinwaterbedrijf Zuid-Holland de opnamen.
+De geraadpleegde tekst bevat geen veldcoördinaten of lijst met vlakgrenzen.
+Controleer bij ontvangst van de Alterra-inventaris eerst in welk
+nummerstelsel 421–425 staan en of de nummers daarin voorkomen. Vergelijk
+alleen bij een herleidbare bronlocatie de vroegste provinciale opname
+met hetzelfde afgebakende vlak; geen nummermatch als bewijs. Het aantal
+35 in deze selectie betekent niet dat het eerder gemelde **PQ 35**
+ermee verbonden is. Verband met de 41 droge proefvlakken, KNNV 1953
+of de provinciale reeks niet aangetoond. Geen aanvullende aanvraag.
 
 ### Fase 3 — reeds bekende bronhouders en contextdatasets
 

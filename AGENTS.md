@@ -42,6 +42,14 @@ projecten op hun eigen plaats en verwijs ernaar bij hergebruik. Versiebeheerde
 code en projectdocumentatie blijven in Git. Eva Lansu’s aanvullende levering
 blijft afgeschermd op T7 en mag zonder overleg met haar niet worden verspreid.
 
+## Oplevermap vogel-habitatkoppelingen
+
+Bewaar vanaf 9 december 2026 alle opgeleverde documenten die specifiek gaan
+over de koppeling van vogelsoorten aan habitatcodes in
+`/Volumes/T7 Data/Home_Ton/Meijendel data/Vogelgroepen/Habitat groepen`.
+Gebruik de geregistreerde T7-proefmap voor werkbestanden en bewijs volgens de
+bestaande afspraken.
+
 ## Lokale uitvoercontext is verplicht
 
 - Voer `/Users/ton/Documents/GitHub/VWG_Project/scripts/workspace_preflight.sh`

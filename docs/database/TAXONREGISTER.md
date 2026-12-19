@@ -1288,6 +1288,17 @@ brontabellen de bronrij bevat. De twee regelversies omvatten samen
 historische besluiten en `niet_van_toepassing` zijn PQ-specifieke
 beoordelingsgegevens en horen als besluitgeschiedenis onder `pq_*`.
 Een enkele actuele status op de bronrij is hiervoor onvoldoende.
+
+De controle van 8 november 2026 betrof de 90.992 openbare NDFF-records
+uit 1981–2025 met protocol `12.007` of `12.202`. Hun `raw_payload`
+bevatte geen afzonderlijk benoemde PQ-, event- of opnamesleutel. Een
+identificatie in een anders genoemd veld blijft mogelijk. Voor deze
+90.992 register-ID’s vond de controle geen verwijzing vanuit de 27
+overige foreign-keykolommen. De algemene protocol-, ruimte- en
+soortgroepkoppelingen verwijzen wel naar deze IDs. Behoud daarom het
+register-ID en de bronrelaties, laat de volledige bronregels op hun
+bronplek en verplaats de PQ-beoordeling naar `pq_*`. Controleer de
+afhankelijkheden opnieuw vóór uitvoering.
 Voor de beveiligde levering selecteert de actuele
 `ndff_pq_koppeling` alle 14.573 beoordelingen, inclusief het
 tegenstrijdige geval 13265; slechts de 162 `exact` en 163
