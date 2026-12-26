@@ -216,8 +216,8 @@ De lokale technische vervolgcontrole is afgerond. Websitekoppelingen zijn in een
   PQ; twee nabijheidsgevallen vragen afzonderlijk bronbewijs.
   De fysieke verplaatsing, aangepaste import-/leesroutes en
   herstelproef zijn nog niet uitgevoerd.
-- Toets bij het PQ-migratiebesluit de uitkomst van de alleen-lezen controle
-  van 8 november in werkboom `pq-restmigratie-20261108`, commit `61a0e968`.
+- De alleen-lezen controle van 8 november is vastgelegd in
+  [het taxonregister](docs/database/TAXONREGISTER.md#restselectie-en-doelmodel--levende-database-8-november-2026).
   Voor de 90.992 openbare NDFF-IDs uit 1981–2025 verwezen 27 overige
   foreign-keykolommen niet naar deze selectie. Algemene protocol-, ruimte-
   en soortgroepkoppelingen verwezen er wel naar. Behoud daarom register-ID
@@ -1025,16 +1025,15 @@ en leveringen. Werk bij een vervolgbericht de bestaande taak en herinnering
 bij. Verwijder afgeronde opvolging uit deze lijst. Ton beslist over verzending
 van rappels.
 
-Stand 4 december 2026. De opvolging loopt waar vermeld door in 2027 en staat
-in iCloud **Agenda**.
+Stand 17 december 2026. Ontvangen en verzonden Thunderbird-mail, inclusief het afzonderlijke archief 2026, is gecontroleerd over 1 oktober–17 december. Geen rappels verstuurd. De beoordeling van de verstreken controles was gepland voor **18 december 2026 om 09.00 uur** in iCloud **Agenda**. Leg de uitkomst per onderwerp vast zodra die bekend is. Telefoongesprekken zijn niet uit mail af te leiden.
 
 | Persoon of organisatie | Laatste uitgaande mail | Open opvolging |
 | --- | --- | --- |
-| Zodion Zoogdieronderzoek Nederland / Petra Verburg | 16 november | Petra stuurde op 16 november een automatisch afwezigheidsbericht met contactroutes voor urgente vragen. Het verzoek om meetgegevens van zoogdieren en vleermuizen is voorlopig niet urgent. **30 november om 09.30 uur.** Ton belt het secretariaat (024-7410500) om te vragen of Petra weer bereikbaar is. **14 december om 09.00 uur.** Ton controleert eerst of Petra inmiddels inhoudelijk heeft gereageerd. |
-| RAVON / Rolf van Leeningen | 7 oktober | **7 december.** Rolf zoekt uit welke meetgegevens beschikbaar zijn. Controleer de stand en beoordeel het rappel. |
-| Staatsbosbeheer / Alex Zuijdervliet | 12 november | **10 december.** Controleer of de collega die in december naar de oorspronkelijke florakartering uit 2002–2008 kijkt, al heeft gereageerd. |
-| Haags Gemeentearchief / Michael Mellema | 13 november; antwoord 24 november | **4 januari 2027 om 09.15 uur.** Controleer eerst nieuw bericht over de twintig aangevraagde inventarisnummers uit archief 0395-01. Michael meldt dat er nog geen inzagetermijn is, verwacht beschikbaarheid in 2026 niet meer en adviseert begin 2027 opnieuw contact. Ton beoordeelt daarna een kort vervolgbericht. De iCloud-herinnering vervangt 11 december; nog geen bezoek of levering bevestigd. |
-| Sovon / Lara Marx en Vincent de Boer | 1 december: dank aan Vincent en bericht aan tellers | **4 december 2026 om 10.25 uur**, overeenkomstig iCloud **Agenda**. Controleer alleen de resterende punten: **(1)** Michiel Graafstal meldde op 1 december om 14.31 en 14.38 uur na verversen nog een afwijkende golfbaangrens bij kavel 65, een verschil tussen de BMP- en watervogelweergave en een opvallend dikke grenslijn. Vergelijk eerst zijn afbeeldingen met de beschikbare officiële grenzen; beoordeel daarna met Ton of een concrete melding aan Sovon nodig is. De mail alleen bewijst geen geometriefout. **(2)** Controleer beschikbaarheid van de download van watervogeltellingen seizoen **2025/2026**; die is nog niet bevestigd. Vincent bevestigde op 1 december om 12.51 uur dat de BMP-grenzen aan de watervogelinvoer zijn toegevoegd. Ton bedankte hem om 13.39 uur en informeerde de tellers om 13.45 uur over het verversen van de basisdata; deze handelingen zijn afgerond. Geen automatisch rappel; niets versturen zonder Tons toestemming. |
+| Zodion Zoogdieronderzoek Nederland / Petra Verburg | 16 november | **18 december 2026 om 09.00 uur**, gezamenlijke opvolgbeoordeling. Mailcontrole 17 december: geen inhoudelijk antwoord na de automatische afwezigheid van 16 november gevonden. Het verzoek is niet urgent. De belherinnering stond in iCloud op 7 december om 11.00 uur, niet meer op 30 november; de antwoordcontrole was 14 december om 09.00 uur. Stel met Ton vast of telefonisch contact plaatsvond en bepaal daarna de vervolgstap; geen automatisch rappel. |
+| RAVON / Rolf van Leeningen | 7 oktober | **18 december 2026 om 09.00 uur**, gezamenlijke opvolgbeoordeling. Rolf zoekt gegevens uit verschillende bronnen; Ton meldde op 7 oktober dat er geen harde deadline is. Na dat antwoord en Tons reactie is bij de mailcontrole van 17 december geen verdere reactie of levering gevonden. De controle van 7 december is hiermee uitgevoerd; Ton bepaalt of verdere opvolging zinvol is. |
+| Staatsbosbeheer / Alex Zuijdervliet | 12 november | **18 december 2026 om 09.00 uur**, gezamenlijke opvolgbeoordeling. Alex meldde op 12 november dat een collega pas in december naar de florakartering 2002–2008 kon kijken; Ton accepteerde dit. Bij de mailcontrole van 17 december geen latere reactie of levering gevonden. De reactiecontrole van 10 december is uitgevoerd; geen levering als toegezegd op een specifieke dag aanmerken. |
+| Haags Gemeentearchief / Michael Mellema | 2 december; eerder antwoord 24 november | **4 januari 2027 om 09.15 uur.** Controleer beide vragen: inzage in twintig inventarisnummers uit archief 0395-01 en de op 2 december gevraagde inmeetkaarten, veldschetsen of nummerlijsten van permanente vegetatieproefvlakken uit 1952–1953, of een verwijzing naar de archiefhouder. Michael gaf op 24 november nog geen inzagetermijn en adviseerde begin 2027 contact. Mailcontrole 17 december: geen later antwoord of levering gevonden. iCloud bevat beide vragen; Ton bepaalt de vervolgstap. |
+| Sovon / Lara Marx en Vincent de Boer | 2 december: nadere afstemming met Michiel; eerder dank aan Vincent op 1 december | **18 december 2026 om 09.00 uur**, gezamenlijke opvolgbeoordeling. De mailcontrole voor het verstreken moment van 4 december om 10.25 uur is op 17 december uitgevoerd. Vincent bevestigde de BMP-grenzen in watervogelinvoer al op 1 december; Ton bedankte en informeerde tellers. Ton zag op 2 december nog een extra lijn bij watervogels, niet bij BMP; dikke lijnen niet gereproduceerd op iPad. Michiel gebruikt iPhone 15 en bevestigde op 3 december geen effect op registraties. Geen latere oplossing of bevestigde download 2025/2026 aangetroffen. Vergelijk eerst beschikbare grenzen/afbeeldingen en controleer de download voordat een extern vervolg wordt voorgesteld. Geen rappel. |
 
 ## Externe ecologiebronnen na fase 1 en 2
 
@@ -1091,17 +1090,18 @@ in iCloud **Agenda**.
   Gebruik op kaarten en bij ruimtelijke analyses ‘Bierlap – dagvlinderroute
   638’; behoud ‘Hertenkamp (Meijendel)’ uitsluitend als oorspronkelijke
   bronnaam. Code 4439 blijft de afzonderlijke telling van Groot dikkopje.
-  Vermeld de naamcorrectie bij het eerstvolgende passende contact met Tove;
-  stuur hiervoor nu geen afzonderlijke e-mail.
-- [ ] **De Vlinderstichting — gerichte vraag in de dankmail over route 4439.**
-  Vraag Tove of het jaarcijfer nul voor Groot dikkopje op de soortgerichte
-  Bierlap-route in 2025 voortkomt uit slechts één bezoek, terwijl daarbij
-  33 exemplaren zijn geteld en voor een betrouwbaar jaarcijfer ten minste
-  drie bezoeken in de vliegtijd nodig zijn. In de voorlopige 2026-gegevens
-  staat opnieuw één bezoek met een positieve ruwe telling en jaarcijfer nul.
-  Vraag welke betekenis deze nul in haar export heeft; stuur hierover nu
-  geen afzonderlijke e-mail. Neem ook de al vastgelegde naamcorrectie van
-  route 638 mee in de dankmail.
+  De naamcorrectie is op 17 november om 16.25 uur al aan Tove gemeld.
+  Stuur hierover geen tweede bericht.
+- [ ] **De Vlinderstichting / Tove — antwoord op de reeds verzonden dankmail.**
+  Ton bedankte Tove op **17 november 2026 om 16.25 uur**, meldde de
+  naamcorrectie van route 638 en vroeg naar Voorlindenroute 1764 en de
+  betekenis van het nuljaarcijfer voor Groot dikkopje op route 4439 in 2025
+  (één bezoek, 33 exemplaren). Deze vragen hoeven niet opnieuw te worden
+  opgesteld. De oorspronkelijke vierbestandenlevering van 16 november is
+  afgehandeld. Bij de mailcontrole van 17 december is geen later antwoord
+  of aanvullende soortspecifieke nachtvlinder-/libellenlevering gevonden.
+  **18 december 2026 om 09.00 uur:** beoordeel met Ton de verdere opvolging
+  tijdens het gezamenlijke iCloud-controlepunt; geen automatisch rappel.
 - [ ] **De Vlinderstichting — resterende toetsen vóór formele soorttrends en
   NDFF-recordkoppeling.**
   Bevestig voor Vallei Meijendel en Bierlap dat de slechts als punten getoonde
@@ -1118,8 +1118,9 @@ in iCloud **Agenda**.
   voor de aannemelijke gevallen en leg het voorkomen van dubbeltelling vast.
   Controleer gebruiksrechten vóór extern gebruik. Lege combinaties zijn
   onbekend; neem 2026 pas op na bevestiging dat dit teljaar definitief is.
-  Tove komt in de week van 16 november terug op soortspecifieke nachtvlinder-
-  en libellengegevens.
+  De op 16 november aangekondigde navraag naar soortspecifieke nachtvlinder-
+  en libellengegevens is nog niet door een aanvullende levering beantwoord
+  in de op 17 december gecontroleerde mail; zie het opvolgpunt hierboven.
 
 - [ ] **Dunea — historische luchtfoto’s en vegetatiekaarten bespreken bij de gezamenlijke bijeenkomst van de drie vogelwerkgroepen.**
   Maarten Werink antwoordde op **17 december 2026 om 11.27 uur** op het
@@ -1137,14 +1138,15 @@ in iCloud **Agenda**.
   De iCloud-controle van 17 december vond nog geen gezamenlijke afspraak;
   zodra die bekend is, blijft dit een expliciet agendapunt.
   Geen nieuw verzoek of rappel versturen.
-- [ ] **Provincie Zuid-Holland — originele luchtfoto’s van Meijendel.** Wacht
-  op antwoord op Tons e-mail aan Team Geo-informatie van 15 november 2026
-  over de oorspronkelijke opnamen van heel Meijendel uit 2003 en eventuele
-  andere beschikbare jaren. Ton controleert op **30 november om 09.00 uur**
-  de reactie van de provincie en een eventuele levering. Leg bij een reactie de dekking, bronbestanden en
-  gebruiksrechten voor analyse en publicatie vast. Zet zonder reactie of
-  levering een rappel klaar voor Ton. Het verzonden bericht staat lokaal in
-  `~/.local/share/meijendel/correspondentie/2026-11-15-Provincie-Zuid-Holland-luchtfotos-verzonden.eml`.
+- [ ] **Provincie Zuid-Holland — originele luchtfoto’s van Meijendel.**
+  **18 december 2026 om 09.00 uur**, gezamenlijke opvolgbeoordeling in iCloud.
+  Het verzoek aan Team Geo-informatie van 15 november betreft heel Meijendel
+  in 2003 en eventuele andere beschikbare jaren. Mailcontrole 17 december:
+  alleen de ontvangstbevestiging van 15 november gevonden, geen inhoudelijk
+  antwoord of levering. De eerdere ToDo-datum 30 november liep achter op
+  de naar 15 december om 11.00 uur verplaatste iCloud-controle; die
+  mailcontrole is nu uitgevoerd. Ton bepaalt de vervolgstap; niets versturen.
+  Leg bij levering dekking, bronbestanden en gebruiksrechten vast.
 - [ ] **Lansu model 1 — lokale toets.** Eva leverde het originele zevenbandscheckpoint, de drie tegelverdelingen en de documentatie op 17 december 2026. Het informatieverzoek is beantwoord. De voorbewerking is vergeleken met vijf bruikbare openbare referentie-uitsneden en het LGN2019-masker is gecontroleerd. De L1-run voor 2020 is op 18 december 2026 uitgevoerd op M13s, M13, M14, M15 en M16. De directe vergelijking met Eva’s openbare 2020-kaart is afgerond: 99,28% dezelfde klasse op 94,40% van de proefdekking. Gebruik voor de pilot haar bestaande veldtoets als onderbouwing van het model. De uitbreiding naar alle 53 Natura 2000-kavels is gereed. Van de punten die ook op Eva’s kaart afleesbaar zijn, heeft 99,11% dezelfde klasse. De modelkaarten voor 2022, 2023 en 2025 zijn berekend, inclusief registratie van hergebruik van AHN5 en controle van de opnamedata per kavel. 2020 is definitief als reproductiekaart. De 2024-kaart en tweede 2025-hoogtevariant zijn berekend. De blinde eindtoets voor 2022–2025 is voorbereid met 468 vakken in 53 kavels. Onafhankelijke labels, toetsing van de bereikte precisie en definitieve vrijgave van latere jaren staan open. Database-invoer is uitgesteld. De levering en proefbestanden staan op T7 onder Meijendel data/Landbedekking.
 - [ ] **Lansu model 1 — bladrijke luchtfoto’s 2026.** Controleer bij PDOK
   en Beeldmateriaal Nederland of de definitieve zomerproducten op 25 cm
@@ -1180,13 +1182,14 @@ in iCloud **Agenda**.
 - Zoek voor de 41 droge-duinvegetatieplots de oorspronkelijke plotcodes,
   coördinaten en opnametabellen. De publicatiekaart en LVD-selectie zijn daarvoor
   onvoldoende.
-  Ton heeft op **4 december 2026** via een webformulier contact opgenomen met
-  Stephan Hennekens (WUR) over de Meijendel-reeks van Boerboom in de
-  Alterra-inventaris 2002/2003: projectcode, oorspronkelijke of Turboveg-nummers,
-  coördinaten met stelsel, opnamejaren en de vindplaats van het Boerboom-archief.
-  **Controleer op 14 januari 2027 om 09.00 uur** (iCloud **Agenda**) of er antwoord
-  is. Beoordeel zo nodig of een rappel zinvol is; niet automatisch versturen.
-  Zie [het bronregister](docs/MEIJENDEL_BRONREGISTER.md) voor de kandidaatbronnen.
+  Stephan Hennekens (WUR) antwoordde op **7 december 2026** op Tons
+  webformulier van 4 december en verwees naar Maarten Werink/Dunea.
+  Zijn verwijzing is geen bevestiging van daadwerkelijke beschikbaarheid.
+  **14 januari 2027 om 09.00 uur:** beoordeel eerst bestaande lokale bronnen,
+  de archiefvraag van 2 december en de Dunea-correspondentie; bepaal daarna
+  met Ton of een gerichte vervolgstap nodig is. De bestaande iCloud-afspraak
+  is hiervoor gecorrigeerd. Geen WUR-rappel; geen nieuw verzoek versturen.
+  Zie [het bronregister](docs/MEIJENDEL_BRONREGISTER.md) voor de kandidaatbronnen en de uitgevoerde historische koppelcontroles van 6–18 december 2026.
 - Behandel 13.169 LVD-resultaten met exacte of waarschijnlijke provinciale
   PQ-overlap niet als onafhankelijke tweede waarneming. Mogelijke NDFF-overlap
   blijft zichtbaar, maar vormt zonder gedeelde bron-ID geen automatische
