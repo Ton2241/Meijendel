@@ -193,3 +193,18 @@ Brondata, runtime en bewijs staan uitsluitend op T7 in
 `Proefomgevingen/lansu-zelftraining-2026-11-23`. De reproduceerbare code staat
 in de repository. Er is niets aan de levende database, Shiny of de VPS
 gewijzigd.
+
+## Vrijgaveproef 2024 en tweede hoogtevariant 2025
+
+De definitieve reproductiekaart voor 2020 blijft het ijkpunt. De
+gebiedsrunner accepteert `--jaar 2024` met AHN5 uit winter 2022/23.
+Gebruik voor de tweede 2025-variant `--fotogrammetrisch-dsm` met een
+VRT van het fotogrammetrische DSM uit 2025. De bronpunten op 20 cm
+worden per RD-cel van 50 cm tot het maximum samengevat, analoog aan
+AHN5/6. De AHN6-DTM blijft hetzelfde als in de eerste variant. Alle
+andere modelinvoer blijft gelijk. Bewaar de vergelijking per kavel op
+de gezamenlijke geldige dekking.
+
+De blinde referentietoets voor 2022–2025 gebruikt de gepaarde vakken
+in `Landbedekking/werkbestanden/lansu-vrijgaveproef-20261220/onafhankelijke-toets`.
+De modelvarianten blijven voorlopig tot hun afzonderlijke beoordeling.

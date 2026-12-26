@@ -177,12 +177,17 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ('checkpoint', 'mask', 'distance', 'plots', 'rgb_cir', 'ahn', 'output'):
         p.add_argument('--'+arg.replace('_', '-'), type=Path, required=True)
-    p.add_argument('--jaar',type=int,choices=(2020,2022,2023,2025),default=2020)
+    p.add_argument('--jaar',type=int,choices=(2020,2022,2023,2024,2025),default=2020)
+    p.add_argument('--fotogrammetrisch-dsm', type=Path)
     p.add_argument('--gebied', action='store_true',
                    help='Gebruik de actuele Natura 2000-kavelselectie en de oorspronkelijke GeoTiles-archiefbestanden')
     p.add_argument('--device', choices=('mps', 'cpu'), default='mps')
     p.add_argument('--block', type=int, default=640)
     args = p.parse_args()
+    if args.fotogrammetrisch_dsm and (args.jaar != 2025 or not args.gebied):
+        p.error('--fotogrammetrisch-dsm vereist --jaar 2025 en --gebied')
+    if args.fotogrammetrisch_dsm:
+        args.fotogrammetrisch_dsm = project_path(args.fotogrammetrisch_dsm, 'werkbestanden')
     if args.block < 16 or args.block > 640 or args.block % 16:
         p.error('--block moet een veelvoud van 16 zijn tussen 16 en 640')
     project_path(args.checkpoint, 'bronnen')
@@ -231,13 +236,14 @@ def main():
                     rgb, cir = [stack.enter_context(WarpedVRT(src, crs=ref.crs, transform=ref.transform,
                                     width=ref.width,height=ref.height)) for src in (rgb_raw,cir_raw)]
                     original_dsm = opened(ROOT.parent / 'Habitat/Hoogte_AHN/2020' / f'R_{code}.TIF')
-                    height_sources = [opened(args.ahn / f'ahn6-{band}.vrt') for band in ('R','M')]
+                    height_sources = [opened(args.fotogrammetrisch_dsm or args.ahn / 'ahn6-R.vrt'),
+                                      opened(args.ahn / 'ahn6-M.vrt')]
                     dsm,dtm = [stack.enter_context(WarpedVRT(src, crs=original_dsm.crs,
                         transform=original_dsm.transform,width=original_dsm.width,
                         height=original_dsm.height,nodata=-9999)) for src in height_sources]
                     photo_bounds = rgb_raw.bounds
                 else:
-                    height_prefix = '2023_' if args.jaar in (2022,2023) else ''
+                    height_prefix = '2023_' if args.jaar in (2022,2023,2024) else ''
                     rgb, cir, dsm, dtm = [opened(path) for path in (
                         args.rgb_cir / f'{prefix}RGB_{code}_{args.jaar}.tiff',
                         args.rgb_cir / f'{prefix}CIR_{code}_{args.jaar}.tiff',
@@ -308,7 +314,8 @@ def main():
             output_classes = (*CLASSES,'buiten LGN-masker','geen fotodekking','geen geldig DSM/DTM')
             for name,count in zip(output_classes[:8] if args.jaar==2020 else output_classes,counts):
                 writer.writerow([k,name,count,round(count*0.25**2/10000,6),round(100*count/counts[10],5)])
-    (dest/'manifest.json').write_text(json.dumps({'jaar':args.jaar,'hoogtebron':str(args.ahn),'checkpoint_sha256':CHECKPOINT,
+    (dest/'manifest.json').write_text(json.dumps({'jaar':args.jaar,'hoogtebron':str(args.ahn),
+        'fotogrammetrisch_dsm_sha256':digest(args.fotogrammetrisch_dsm) if args.fotogrammetrisch_dsm else None,'checkpoint_sha256':CHECKPOINT,
         'torch':torch.__version__,'device':args.device,'block':args.block,
         'masker_sha256':digest(args.mask),'afstand_sha256':digest(args.distance),
         'gebied':args.gebied,'kavels':sorted(geometries),'kaartbladen':list(card_codes),
