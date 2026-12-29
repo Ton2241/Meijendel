@@ -207,11 +207,17 @@ cd /Users/ton/Documents/GitHub/Meijendel
 
 ### Shiny-imageonderhoud
 
+Bij actief VPS-wachtrijbeleid ontbreekt de beheerde route voor kandidaatbouw,
+activering en terugval; de klassieke route wordt geblokkeerd. Sluit deze
+onderhoudsstappen eerst aan op de afzonderlijke hashgebonden wachtrijroute
+en beproef die geïsoleerd vóór een productiebesluit.
+
 Begin in een geïsoleerde Linux-Docker-proefomgeving op T7. Bouw een
 `linux/amd64`-kandidaat vanaf de vastgelegde broncommit en controleer
 voor de actuele Ubuntu 24.04-reparaties minimaal `apt` en
-`libapt-pkg6.0t64` op `2.8.4ubuntu0.1`, en `libbrotli1` op
-`1.1.0-2ubuntu0.1`. Leg de versies, de lockcontrole, de HTTP-rooktest en
+`libapt-pkg6.0t64` op `2.8.4ubuntu0.1`, `libbrotli1` op
+`1.1.0-2ubuntu0.1`, `libc-bin`, `libc6` en `locales` op
+`2.39-0ubuntu8.13` en `login` en `passwd` op `1:4.13+dfsg1-4ubuntu3.4`. Leg de versies, de lockcontrole, de HTTP-rooktest en
 de scan op dezelfde exacte image-ID vast. Een lokale test met proefdata
 leidt bij een apart goedgekeurde VPS-actualisering naar de onderstaande
 kandidaatroute en de uitgebreidere localhost-rooktest.
@@ -561,6 +567,10 @@ De gewone generatie- en deployroute vereist nu expliciet `MEIJENDEL_ANALYSIS_END
 
 ### MySQL 9.7.4-imageverversing
 
+Bij actief VPS-wachtrijbeleid weigert de onderstaande klassieke helper
+uitvoering. De afzonderlijke beheerde onderhoudsroute moet eerst worden
+aangesloten en geïsoleerd beproefd.
+
 Neem het bewijs uit de afzonderlijke Linux-amd64-proef op T7 mee naar het
 productievenster. Controleer of de actieve versie nog 9.7.4 is. De
 synthetische SQL-proef toont start, import, query en herstart aan. De
@@ -578,9 +588,11 @@ De eerste opdracht is preflight en wijzigt niets. De tweede vraagt sudo in het
 standaard macOS Terminal-venster, bouwt een verse kandidaat uit
 `Dockerfile.9.7.4`, scant de exacte image en voert pas daarna een geïsoleerde
 logische proefimport uit. De kandidaat blijft MySQL 9.7.4 met UID/GID 1999,
-moet 0 HIGH/0 CRITICAL scannen en bevat minimaal libxml2
-2.9.13-18.el9_9.1, curl en libcurl 7.76.1-44.el9_9.1 en krb5-libs
-1.21.1-10.0.1.el9_9.2.
+moet 0 HIGH/0 CRITICAL scannen en bevat minimaal sqlite-libs
+3.34.1-12.el9_9, openssl en openssl-libs 3.5.10-1.0.1.el9_9, zstd en
+libzstd 1.5.5-1.el9_9.1, libxml2 2.9.13-18.el9_9.2, glibc, glibc-common
+en glibc-minimal-langpack 2.34-290.0.1.el9_9.3, curl en libcurl
+7.76.1-44.el9_9.1 en krb5-libs 1.21.1-10.0.1.el9_9.2.
 
 Alle MySQL-clientaanroepen in de rebuild en validator lezen root- en
 leescredentials uitsluitend via een tijdelijke FD3-clientconfiguratie. Het

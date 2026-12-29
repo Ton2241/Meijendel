@@ -32,6 +32,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     apt \
     libapt-pkg6.0t64 \
     libbrotli1 \
+    login \
+    passwd \
     libcurl4t64 \
     libgfortran5 \
     libglpk40 \

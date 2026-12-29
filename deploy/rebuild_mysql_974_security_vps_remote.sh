@@ -58,7 +58,15 @@ require_candidate_packages() {
       fail "$package is $actual; minimaal vereist is $minimum"
     printf 'GROEN|mysql-974-pakket|%s=%s|minimaal=%s\n' "$package" "$actual" "$minimum"
   done <<'EOF'
-libxml2|2.9.13-18.el9_9.1
+sqlite-libs|3.34.1-12.el9_9
+openssl|3.5.10-1.0.1.el9_9
+openssl-libs|3.5.10-1.0.1.el9_9
+zstd|1.5.5-1.el9_9.1
+libzstd|1.5.5-1.el9_9.1
+libxml2|2.9.13-18.el9_9.2
+glibc|2.34-290.0.1.el9_9.3
+glibc-common|2.34-290.0.1.el9_9.3
+glibc-minimal-langpack|2.34-290.0.1.el9_9.3
 curl|7.76.1-44.el9_9.1
 libcurl|7.76.1-44.el9_9.1
 krb5-libs|1.21.1-10.0.1.el9_9.2

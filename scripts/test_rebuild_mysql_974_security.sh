@@ -38,13 +38,17 @@ version_ge '2.9.13-18.el9_9.1' '2.9.13-18.el9_9.1' || fail "gelijke RPM-versie w
 version_ge '2.9.13-18.el9_9.2' '2.9.13-18.el9_9.1' || fail "nieuwere RPM-versie werd afgewezen"
 ! version_ge '2.9.13-14.el9_8.5' '2.9.13-18.el9_9.1' || fail "oude RPM-versie werd toegelaten"
 
-fake_libxml2='2.9.13-18.el9_9.1'
+fake_libxml2='2.9.13-18.el9_9.2'
 fake_curl='7.76.1-44.el9_9.1'
 fake_libcurl='7.76.1-44.el9_9.1'
 fake_krb5_libs='1.21.1-10.0.1.el9_9.2'
 docker() {
   local package="${*: -1}"
   case "$package" in
+    sqlite-libs) printf '%s\n' 3.34.1-13.el9_9 ;;
+    openssl|openssl-libs) printf '%s\n' 3.5.10-1.0.1.el9_9 ;;
+    zstd|libzstd) printf '%s\n' 1.5.5-1.el9_9.1 ;;
+    glibc|glibc-common|glibc-minimal-langpack) printf '%s\n' 2.34-290.0.1.el9_9.3 ;;
     libxml2) printf '%s\n' "$fake_libxml2" ;;
     curl) printf '%s\n' "$fake_curl" ;;
     libcurl) printf '%s\n' "$fake_libcurl" ;;
@@ -57,7 +61,7 @@ fake_libxml2='2.9.13-14.el9_8.5'
 if (require_candidate_packages sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa >/dev/null 2>&1); then
   fail "verouderde libxml2-versie werd toegelaten"
 fi
-fake_libxml2='2.9.13-18.el9_9.1'
+fake_libxml2='2.9.13-18.el9_9.2'
 fake_krb5_libs='1.21.1-10.0.1.el9_8'
 if (require_candidate_packages sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa >/dev/null 2>&1); then
   fail "verouderde krb5-libs-versie werd toegelaten"
