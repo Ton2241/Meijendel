@@ -42,6 +42,26 @@ projecten op hun eigen plaats en verwijs ernaar bij hergebruik. Versiebeheerde
 code en projectdocumentatie blijven in Git. Eva Lansu’s aanvullende levering
 blijft afgeschermd op T7 en mag zonder overleg met haar niet worden verspreid.
 
+## Vaste hoogtecontrole van tellerbeoordelingen landbedekking
+
+Afspraak van Ton, 29 december 2026. Vergelijk bij iedere ontvangen
+terreinkennis- of veldbeoordeling de geschatte gemiddelde en maximale
+vegetatiehoogte met de beschikbare AHN-metingen voor het oorspronkelijke
+10 × 10 m-vak. Controleer eerst de locatiekoppeling. Gebruik de herberekende
+AHN4/5 en de beschikbare AHN6 op 0,5 m indien gedekt; bereken DSM minus DTM,
+zet negatieve verschillen op nul en sluit ontbrekende of ongeldige pixels uit.
+Rapporteer per cyclus het aantal geldige pixels, gemiddelde en maximum,
+zo nodig mediaan en P95, en vergelijk ook de omgeving (20 × 20 en 50 × 50 m).
+Vergelijk temporele veranderingen tevens op dezelfde geldige pixels, met
+vermelding van bronversie en opnamedatum voor zover vastgesteld.
+Betrek overeenstemming, verschillen in ruimtelijke afbakening, deskundigheid,
+zekerheid en tijdsverschillen expliciet bij de bruikbaarheid voor modeltraining
+of toetsing. AHN levert hoogte-informatie; botanische klasse en verandering
+vereisen eigen bewijs. Bewaar alle oorspronkelijke antwoorden en de
+vergelijking bij de tellerbeoordelingen op T7; geef geen harde klasse of
+veranderingslabel uitsluitend op basis van hoogte. Database-invoer blijft
+uitgesteld totdat Ton anders besluit.
+
 ## Oplevermap vogel-habitatkoppelingen
 
 Bewaar vanaf 9 december 2026 alle opgeleverde documenten die specifiek gaan
