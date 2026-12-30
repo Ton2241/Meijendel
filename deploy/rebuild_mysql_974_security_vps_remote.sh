@@ -165,9 +165,15 @@ PY
 wait_mysql() {
   local container="${1:?}" attempt version
   for attempt in $(seq 1 150); do
-    version="$(docker_mysql_root "$container" mysql \
-      --batch --skip-column-names -e 'SELECT VERSION()' 2>/dev/null || true)"
-    [[ "$version" == "9.7.4" ]] && return 0
+    # The image's initialization server exposes its Unix socket temporarily,
+    # then stops before the real server starts. It disables TCP networking.
+    # Require the final listener before accepting an authenticated version query.
+    if docker_mysql_root "$container" mysqladmin --protocol=TCP --host=127.0.0.1 \
+        --port=3306 ping --silent >/dev/null 2>&1; then
+      version="$(docker_mysql_root "$container" mysql \
+        --batch --skip-column-names -e 'SELECT VERSION()' 2>/dev/null || true)"
+      [[ "$version" == "9.7.4" ]] && return 0
+    fi
     sleep 2
   done
   docker logs --tail 160 "$container" >&2 || true

@@ -212,7 +212,11 @@ Bij actief VPS-wachtrijbeleid gebruik je de afzonderlijk goedgekeurde fasen
 [beheerde imageonderhoudsroute](../../VWG_Project/workflow.md#imageonderhoud-op-de-vps).
 De uitvoerder bindt de activering aan de exacte productiekandidaat en zijn
 bewijs, controleert de actieve release en herstelketen en behoudt de exacte
-vorige container bij een geslaagde wissel. De onderstaande klassieke
+vorige container bij een geslaagde wissel. De wijzigende fase draait in een
+zelfstandige VPS-systemd-taak. Volg het duurzame eindbewijs via de starter;
+bij verbindingsverlies gebruik je de getoonde `--resume TERMINALMAP`-aanroep.
+Start dezelfde fase pas opnieuw nadat de bestaande taak en het verbruikte
+akkoord zijn beoordeeld. De onderstaande klassieke
 uitvoercommando’s zijn uitsluitend van toepassing zonder actief wachtrijbeleid.
 
 Begin in een geïsoleerde Linux-Docker-proefomgeving op T7. Bouw een
@@ -573,7 +577,15 @@ De gewone generatie- en deployroute vereist nu expliciet `MEIJENDEL_ANALYSIS_END
 Bij actief VPS-wachtrijbeleid gebruik je `mysql-activate` van de
 [beheerde imageonderhoudsroute](../../VWG_Project/workflow.md#imageonderhoud-op-de-vps).
 De helper aanvaardt de beheerde uitvoering uitsluitend met het exacte
-ondertekende akkoord, de productielock en het monitorslot. De klassieke
+ondertekende akkoord, de productielock en het monitorslot. Gebruik de
+uitlezende productievoorcontrole vóór akkoord. De wijzigende actie draait
+in een zelfstandige VPS-systemd-taak met root-only log en eindbewijs. Bij
+verbroken SSH gebruik je de hervataanroep uit de starter; controleer de
+bestaande taak, de actieve container, de back-up en het verbruikte akkoord
+voordat je over een nieuwe uitvoering beslist. De logische proefimport
+begint pas nadat de definitieve MySQL-server via TCP reageert en de
+geauthenticeerde versiequery 9.7.4 teruggeeft. De tijdelijke lokale
+initialisatiesocket kan daardoor niet te vroeg als gereed worden beschouwd. De klassieke
 rechtstreekse uitvoerroute blijft geblokkeerd bij actief wachtrijbeleid.
 
 Neem het bewijs uit de afzonderlijke Linux-amd64-proef op T7 mee naar het

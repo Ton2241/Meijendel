@@ -34,6 +34,24 @@ PATH="$fake_client_dir:$PATH" MYSQL_ROOT_PASSWORD='fd3-test\secret"quote' \
 rm -rf -- "$fake_client_dir"
 trap - EXIT
 
+# Socket-only initialization must not count as a ready production server.
+(
+  tcp_attempts=0
+  docker_mysql_root() {
+    shift
+    if [[ "$1" == mysqladmin ]]; then
+      [[ "$*" == *'--protocol=TCP'* ]] || return 1
+      tcp_attempts=$((tcp_attempts+1))
+      [[ "$tcp_attempts" -ge 2 ]]
+    else
+      printf '9.7.4\n'
+    fi
+  }
+  sleep() { :; }
+  wait_mysql test-candidate
+  [[ "$tcp_attempts" == 2 ]] || fail "tijdelijke socketserver werd als gereed aanvaard"
+)
+
 version_ge '2.9.13-18.el9_9.1' '2.9.13-18.el9_9.1' || fail "gelijke RPM-versie werd afgewezen"
 version_ge '2.9.13-18.el9_9.2' '2.9.13-18.el9_9.1' || fail "nieuwere RPM-versie werd afgewezen"
 ! version_ge '2.9.13-14.el9_8.5' '2.9.13-18.el9_9.1' || fail "oude RPM-versie werd toegelaten"
