@@ -207,10 +207,13 @@ cd /Users/ton/Documents/GitHub/Meijendel
 
 ### Shiny-imageonderhoud
 
-Bij actief VPS-wachtrijbeleid ontbreekt de beheerde route voor kandidaatbouw,
-activering en terugval; de klassieke route wordt geblokkeerd. Sluit deze
-onderhoudsstappen eerst aan op de afzonderlijke hashgebonden wachtrijroute
-en beproef die geïsoleerd vóór een productiebesluit.
+Bij actief VPS-wachtrijbeleid gebruik je de afzonderlijk goedgekeurde fasen
+`shiny-prepare` en `shiny-activate` van de
+[beheerde imageonderhoudsroute](../../VWG_Project/workflow.md#imageonderhoud-op-de-vps).
+De uitvoerder bindt de activering aan de exacte productiekandidaat en zijn
+bewijs, controleert de actieve release en herstelketen en behoudt de exacte
+vorige container bij een geslaagde wissel. De onderstaande klassieke
+uitvoercommando’s zijn uitsluitend van toepassing zonder actief wachtrijbeleid.
 
 Begin in een geïsoleerde Linux-Docker-proefomgeving op T7. Bouw een
 `linux/amd64`-kandidaat vanaf de vastgelegde broncommit en controleer
@@ -567,9 +570,11 @@ De gewone generatie- en deployroute vereist nu expliciet `MEIJENDEL_ANALYSIS_END
 
 ### MySQL 9.7.4-imageverversing
 
-Bij actief VPS-wachtrijbeleid weigert de onderstaande klassieke helper
-uitvoering. De afzonderlijke beheerde onderhoudsroute moet eerst worden
-aangesloten en geïsoleerd beproefd.
+Bij actief VPS-wachtrijbeleid gebruik je `mysql-activate` van de
+[beheerde imageonderhoudsroute](../../VWG_Project/workflow.md#imageonderhoud-op-de-vps).
+De helper aanvaardt de beheerde uitvoering uitsluitend met het exacte
+ondertekende akkoord, de productielock en het monitorslot. De klassieke
+rechtstreekse uitvoerroute blijft geblokkeerd bij actief wachtrijbeleid.
 
 Neem het bewijs uit de afzonderlijke Linux-amd64-proef op T7 mee naar het
 productievenster. Controleer of de actieve versie nog 9.7.4 is. De

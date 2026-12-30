@@ -10,6 +10,9 @@ LOCK="/srv/vwgm/deploy-state/production.lock"
 STATE_FILE="/srv/vwgm/deploy-state/Meijendel.commit"
 MAINT_STATE_FILE="/srv/vwgm/deploy-state/mysql-974-security-rebuild.json"
 CANDIDATE_ID=""
+NEW_CONTAINER_ID=""
+TEST_CONTAINER_ID=""
+MONITOR_FD=""
 EXPECTED_DATA_MOUNT=""
 SWITCH_STARTED=0
 SUCCESS=0
@@ -83,7 +86,7 @@ audit_candidate_output() {
   ! grep -Eq '^(URGENT|BLOKKADE)\|' <<< "$output" || fail "kandidaatscan is onvolledig"
   while IFS= read -r attention; do
     case "$attention" in
-      "AANDACHT|container-hygiene|onverwachte-imagetag=$tag"|AANDACHT\|container-image\|meijendel-mysql\|*|AANDACHT\|container-image\|vwgm-shiny-rollback-* ) ;;
+      "AANDACHT|container-hygiene|onverwachte-imagetag=$tag"|AANDACHT\|container-image\|meijendel-mysql\|*|AANDACHT\|container-image\|shiny_meijendel\|*|AANDACHT\|container-image\|shiny_meijendel_rollback_apt_*|AANDACHT\|container-image\|shiny_meijendel_rollback_brotli_*|AANDACHT\|container-image\|vwgm-shiny-rollback-* ) ;;
       *) fail "kandidaatscan bevat onverwacht aandachtspunt: $attention" ;;
     esac
   done < <(grep '^AANDACHT|' <<< "$output" || true)
@@ -184,6 +187,17 @@ validate_backup() {
   /srv/vwgm/vwg-m-linux-app/scripts/restore_check_backup.sh "$BACKUP_ARCHIVE"
 }
 
+create_backup() {
+  local backup_status=0
+  # The integral backup itself acquires the monitor flock to archive
+  # the monitor state consistently. The shared production lock stays held.
+  if [[ -n "$MONITOR_FD" ]]; then flock -u "$MONITOR_FD"; fi
+  /usr/bin/python3 -IB /usr/local/libexec/vwgm-admin/integral_backup.py || backup_status=$?
+  if [[ -n "$MONITOR_FD" ]]; then flock -x -w 1800 "$MONITOR_FD" || fail "monitorslot niet opnieuw beschikbaar"; fi
+  return "$backup_status"
+}
+
+
 validate_image_inventory() {
   local rollback_tag="${1-}" tag mysql_seen=0 shiny_seen=0 rollback_seen=0
   while IFS= read -r tag; do
@@ -221,36 +235,75 @@ scan_active_with_rollback() {
   grep -Fq "SAMENVATTING|$rollback_container|" <<< "$output" || fail "exacte rollbackscan ontbreekt"
   while IFS= read -r attention; do
     case "$attention" in
-      "AANDACHT|container-image|$rollback_container|"*|AANDACHT\|container-image\|vwgm-shiny-rollback-* ) ;;
+      "AANDACHT|container-image|$rollback_container|"*|AANDACHT\|container-image\|vwgm-mysql-rollback-*|AANDACHT\|container-image\|shiny_meijendel\|*|AANDACHT\|container-image\|shiny_meijendel_rollback_apt_*|AANDACHT\|container-image\|shiny_meijendel_rollback_brotli_*|AANDACHT\|container-image\|vwgm-shiny-rollback-* ) ;;
       *) fail "actieve scan bevat onverwacht aandachtspunt: $attention" ;;
     esac
   done < <(grep '^AANDACHT|' <<< "$output" || true)
 }
 
 rollback_or_cleanup() {
-  local status=$?
-  trap - EXIT INT TERM
-  if [[ "$SUCCESS" -ne 1 ]]; then
-    if [[ "$SWITCH_STARTED" -eq 1 ]] && docker inspect "$PREVIOUS_CONTAINER" >/dev/null 2>&1; then
-      docker rm -f "$ACTIVE_CONTAINER" >/dev/null 2>&1 || true
-      docker tag "$EXPECTED_OLD_IMAGE" "$CANONICAL_TAG" >/dev/null 2>&1 || true
-      docker rename "$PREVIOUS_CONTAINER" "$ACTIVE_CONTAINER" >/dev/null 2>&1 || true
-      docker start "$ACTIVE_CONTAINER" >/dev/null 2>&1 || true
-      wait_mysql "$ACTIVE_CONTAINER" || true
-    elif [[ "$SWITCH_STARTED" -eq 1 ]] && docker inspect "$ACTIVE_CONTAINER" >/dev/null 2>&1; then
-      if [[ "$(docker inspect --format '{{.Image}}' "$ACTIVE_CONTAINER" 2>/dev/null || true)" == "$EXPECTED_OLD_IMAGE" ]]; then
-        docker start "$ACTIVE_CONTAINER" >/dev/null 2>&1 || true
-        wait_mysql "$ACTIVE_CONTAINER" || true
+  local status=$? current saved recovery=0
+  trap - EXIT INT TERM HUP
+  if [[ "$SUCCESS" -eq 1 ]]; then exit "$status"; fi
+  set +e
+  if [[ "$SWITCH_STARTED" -eq 1 ]]; then
+    current="$(docker inspect --format '{{.Id}}|{{.Image}}' "$ACTIVE_CONTAINER" 2>/dev/null || true)"
+    saved="$(docker inspect --format '{{.Id}}|{{.Image}}' "$PREVIOUS_CONTAINER" 2>/dev/null || true)"
+    if [[ "$saved" == "$ORIGINAL_CONTAINER_ID|$EXPECTED_OLD_IMAGE" ]]; then
+      if [[ -n "$current" ]]; then
+        if [[ -n "$NEW_CONTAINER_ID" && "$current" == "$NEW_CONTAINER_ID|$CANDIDATE_ID" ]]; then
+          docker rm -f "$ACTIVE_CONTAINER" >/dev/null || recovery=1
+        else
+          recovery=1
+        fi
       fi
+      if [[ "$recovery" -eq 0 ]]; then
+        docker rename "$PREVIOUS_CONTAINER" "$ACTIVE_CONTAINER" >/dev/null || recovery=1
+      fi
+    elif [[ "$current" != "$ORIGINAL_CONTAINER_ID|$EXPECTED_OLD_IMAGE" ]]; then
+      recovery=1
     fi
-    docker rm -f "$CANDIDATE_CONTAINER" >/dev/null 2>&1 || true
-    docker image rm "$CANDIDATE_TAG" >/dev/null 2>&1 || true
-    docker image rm "$PREVIOUS_TAG" >/dev/null 2>&1 || true
-    if [[ -n "$CANDIDATE_ID" ]] && ! docker ps -a --format '{{.Image}}' | grep -Fxq "$CANDIDATE_ID"; then
-      docker image rm "$CANDIDATE_ID" >/dev/null 2>&1 || true
+    if [[ "$recovery" -eq 0 ]]; then
+      docker tag "$EXPECTED_OLD_IMAGE" "$CANONICAL_TAG" >/dev/null || recovery=1
+      docker update --restart=unless-stopped "$ACTIVE_CONTAINER" >/dev/null || recovery=1
+      docker start "$ACTIVE_CONTAINER" >/dev/null || recovery=1
+      wait_mysql "$ACTIVE_CONTAINER" || recovery=1
+      [[ "$(docker inspect --format '{{.Id}}|{{.Image}}|{{.State.Status}}' "$ACTIVE_CONTAINER")" == "$ORIGINAL_CONTAINER_ID|$EXPECTED_OLD_IMAGE|running" ]] || recovery=1
     fi
-    [[ -z "${TASK_ROOT:-}" ]] || rm -rf -- "$TASK_ROOT"
+    if [[ "$recovery" -ne 0 ]]; then
+      printf 'URGENT|mysql-974-terugval|niet-bevestigd; productieslot behouden\n' >&2
+      exit 2
+    fi
+    if [[ -e "$MAINT_STATE_FILE" ]]; then
+      local recorded
+      recorded="$(maintenance_state_line "$MAINT_STATE_FILE")" || recovery=1
+      if [[ "$recovery" -eq 0 && "$recorded" == "$SOURCE_COMMIT|$EXPECTED_DATA_COMMIT|$CANDIDATE_ID|$PREVIOUS_CONTAINER|$EXPECTED_OLD_IMAGE|$PREVIOUS_TAG|$EXPECTED_DATA_MOUNT" ]]; then
+        rm -- "$MAINT_STATE_FILE" || recovery=1
+      else
+        recovery=1
+      fi
+      [[ "$recovery" -eq 0 ]] || exit 2
+    fi
+    printf 'GROEN|mysql-974-terugval|oude-container-exact-hersteld\n'
   fi
+  # The task root and names are known absent before the trap is installed.
+  # Only remove images/tags after their exact IDs have been observed.
+  if [[ -n "$CANDIDATE_ID" ]]; then
+    if [[ -n "$TEST_CONTAINER_ID" && "$(docker inspect --format '{{.Id}}|{{.Image}}' "$CANDIDATE_CONTAINER" 2>/dev/null || true)" == "$TEST_CONTAINER_ID|$CANDIDATE_ID" ]]; then
+      docker rm -f "$CANDIDATE_CONTAINER" >/dev/null || recovery=1
+    fi
+    if [[ "$(docker image inspect --format '{{.Id}}' "$CANDIDATE_TAG" 2>/dev/null || true)" == "$CANDIDATE_ID" ]]; then
+      docker image rm "$CANDIDATE_TAG" >/dev/null || recovery=1
+    fi
+    if docker image inspect "$CANDIDATE_ID" >/dev/null 2>&1 && ! docker ps -a --format '{{.Image}}' | grep -Fxq "$CANDIDATE_ID"; then
+      docker image rm "$CANDIDATE_ID" >/dev/null || recovery=1
+    fi
+  fi
+  if [[ "$(docker image inspect --format '{{.Id}}' "$PREVIOUS_TAG" 2>/dev/null || true)" == "$EXPECTED_OLD_IMAGE" ]]; then
+    docker image rm "$PREVIOUS_TAG" >/dev/null || recovery=1
+  fi
+  if [[ "$recovery" -eq 0 ]]; then rm -rf -- "$TASK_ROOT" || recovery=1; fi
+  [[ "$recovery" -eq 0 ]] || exit 2
   exit "$status"
 }
 
@@ -282,14 +335,14 @@ finalize_current() {
   grep -Fxq 'SAMENVATTING|meijendel-mysql|critical=0|high=0|fix_beschikbaar=0|zonder_fix=0' <<< "$output" || fail "actieve MySQL-eindscan is niet 0/0"
   ! grep -Eq '^(URGENT|BLOKKADE)\|' <<< "$output" || fail "eindaudit is onvolledig"
   while IFS= read -r attention; do
-    case "$attention" in AANDACHT\|container-image\|vwgm-shiny-rollback-* ) ;; *) fail "eindaudit bevat onverwacht aandachtspunt: $attention" ;; esac
+    case "$attention" in AANDACHT\|container-image\|shiny_meijendel\|*|AANDACHT\|container-image\|shiny_meijendel_rollback_apt_*|AANDACHT\|container-image\|shiny_meijendel_rollback_brotli_*|AANDACHT\|container-image\|vwgm-shiny-rollback-* ) ;; *) fail "eindaudit bevat onverwacht aandachtspunt: $attention" ;; esac
   done < <(grep '^AANDACHT|' <<< "$output" || true)
   /usr/local/libexec/vwgm-admin/check-caddy-mysql-isolation
   smoke_status publieke-home www.vwg-m.nl /welkom/index.asp 200
   smoke_status mysql-soortpagina www.vwg-m.nl '/soorten/vogel.asp?id=90' 200
   smoke_status leden-afgeschermd www.vwg-m.nl /leden/member-auth 401
   smoke_status shiny-afgeschermd www.vwg-m.nl /shiny_meijendel/ 401
-  /usr/local/sbin/vwgm-baremetal-backup > /tmp/vwgm-mysql974-security-finalize-backup.json
+  create_backup > /tmp/vwgm-mysql974-security-finalize-backup.json
   validate_backup
   grep -Fq "$EXPECTED_OLD_IMAGE" "$BACKUP_DIR/vwg-m-baremetal-latest-manifest.json" || fail "definitieve back-up mist actieve image"
   [[ "$(cat "$STATE_FILE")" == "$EXPECTED_DATA_COMMIT" ]] || fail "Meijendel-datarelease wijzigde tijdens finalisatie"
@@ -302,7 +355,7 @@ finalize_current() {
 }
 
 main() {
-  [[ "$EUID" -eq 0 && "$#" -eq 5 ]] || fail "root, bronmap, broncommit, actieve image, datarelease en modus vereist"
+  [[ "$EUID" -eq 0 && ( "$#" -eq 5 || "$#" -eq 7 ) ]] || fail "root, bronmap, broncommit, actieve image, datarelease en modus vereist"
   local stage="$1" source_commit="$2" old_image="$3" data_commit="$4" finalize_only="$5"
   local mysql_user mysql_database
   [[ "$stage" =~ ^/var/tmp/vwgm-mysql974-security-root-[A-Za-z0-9_]+$ ]] || fail "ongeldige root-bronmap"
@@ -323,6 +376,13 @@ main() {
   TEST_DUMP="$TASK_ROOT/meijendel.sql.gz"
 
   [[ -d "$LOCK" ]] || fail "gedeelde productielock ontbreekt"
+  if [[ -e /etc/vwgm/vps-queue-required || -L /etc/vwgm/vps-queue-required ]]; then
+    [[ "${6:-}" =~ ^[a-f0-9]{64}$ && "${7:-}" =~ ^[0-9]+$ ]] || fail "hashgebonden beheerd akkoord of monitorslot ontbreekt"
+    /usr/bin/python3 -IB /usr/local/libexec/vwgm-admin/vps-queue.py require-active beveiligingsonderhoud "$6"
+    MONITOR_FD="$7"
+    [[ "$(readlink "/proc/$$/fd/$MONITOR_FD")" == /var/lib/vwgm-security-monitor/monitor.lock ]] || fail "verkeerd monitorslot"
+    flock -n -x "$MONITOR_FD" || fail "monitorslot niet gehouden"
+  fi
   [[ -f "$MYSQL_ENV" ]] || fail "MySQL-env ontbreekt"
   [[ "$(cat "$STATE_FILE")" == "$EXPECTED_DATA_COMMIT" ]] || fail "Meijendel-datarelease wijzigde vóór onderhoud"
   [[ "$(docker inspect --format '{{.State.Status}}' "$ACTIVE_CONTAINER")" == "running" ]] || fail "actieve MySQL draait niet"
@@ -334,7 +394,6 @@ main() {
   [[ "$(docker exec "$ACTIVE_CONTAINER" id -u mysql)" == 1999 && "$(docker exec "$ACTIVE_CONTAINER" id -g mysql)" == 1999 ]] || fail "MySQL UID/GID wijkt af"
   wait_mysql "$ACTIVE_CONTAINER" || fail "actieve MySQL werd niet gereed"
 
-  trap rollback_or_cleanup EXIT INT TERM
   if [[ "$finalize_only" == 1 ]]; then
     [[ -f "$MAINT_STATE_FILE" ]] || fail "gebonden MySQL-onderhoudsstatus ontbreekt"
     local state_line state_source state_data state_active state_rollback_container state_rollback_image state_rollback_tag state_mount
@@ -361,9 +420,13 @@ main() {
   ! docker image inspect "$CANDIDATE_TAG" >/dev/null 2>&1 || fail "kandidaattag bestaat al"
 
   umask 077
-  install -d -m 0700 "$TASK_ROOT"
+  mkdir -m 0700 "$TASK_ROOT"
+  trap rollback_or_cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  trap 'exit 129' HUP
   echo "== Verse herstelback-up vóór imagewisseling =="
-  /usr/local/sbin/vwgm-baremetal-backup > "$TASK_ROOT/pre-backup.json"
+  create_backup > "$TASK_ROOT/pre-backup.json"
   validate_backup
   grep -Fq "$EXPECTED_OLD_IMAGE" "$BACKUP_DIR/vwg-m-baremetal-latest-manifest.json" || fail "oude actieve image ontbreekt in back-upmanifest"
 
@@ -372,6 +435,7 @@ main() {
     --file "$stage/Dockerfile.9.7.4" --tag "$CANDIDATE_TAG" "$stage"
   CANDIDATE_ID="$(docker image inspect --format '{{.Id}}' "$CANDIDATE_TAG")"
   [[ "$CANDIDATE_ID" =~ ^sha256:[0-9a-f]{64}$ && "$CANDIDATE_ID" != "$EXPECTED_OLD_IMAGE" ]] || fail "kandidaat-ID ontbreekt of is niet nieuw"
+  [[ "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$CANDIDATE_ID")" == linux/amd64 ]] || fail "kandidaatarchitectuur wijkt af"
   docker run --rm --network none --entrypoint sh "$CANDIDATE_ID" -c \
     'test "$(id -u mysql)" -eq 1999 && test "$(id -g mysql)" -eq 1999 && mysql --version | grep -Fq "Ver 9.7.4 " && gosu --version'
   require_candidate_packages "$CANDIDATE_ID"
@@ -386,9 +450,10 @@ main() {
     | gzip -c > "$TEST_DUMP"
   gzip -t "$TEST_DUMP"
   install -d -o 1999 -g 1999 -m 0700 "$TEST_DATA"
-  docker run -d --name "$CANDIDATE_CONTAINER" --restart no --network none --memory 1536m --cpus 1 \
+  TEST_CONTAINER_ID="$(docker run -d --name "$CANDIDATE_CONTAINER" --restart no --network none --memory 1536m --cpus 1 \
     --env-file "$MYSQL_ENV" -v "$TEST_DATA:/var/lib/mysql" "$CANDIDATE_ID" \
-    --local-infile=0 --mysqlx=0 --binlog-expire-logs-seconds=259200 --innodb-redo-log-capacity=536870912 >/dev/null
+    --local-infile=0 --mysqlx=0 --binlog-expire-logs-seconds=259200 --innodb-redo-log-capacity=536870912)"
+  [[ "$TEST_CONTAINER_ID" =~ ^[a-f0-9]{64}$ ]] || fail "proefcontainer-ID ontbreekt"
   wait_mysql "$CANDIDATE_CONTAINER" || fail "proefcontainer werd niet gereed"
   gzip -dc "$TEST_DUMP" | docker_mysql_root "$CANDIDATE_CONTAINER" mysql "$mysql_database"
   mysql_user="$(docker exec "$CANDIDATE_CONTAINER" printenv MYSQL_USER)"
@@ -398,23 +463,50 @@ REVOKE ALL PRIVILEGES, GRANT OPTION FROM '$mysql_user'@'%';
 GRANT SELECT ON \`$mysql_database\`.* TO '$mysql_user'@'%';
 SQL
   bash "$stage/validate-mysql" "$ACTIVE_CONTAINER" "$CANDIDATE_CONTAINER" 1999 1999 9.7.4 9.7.4
-  docker rm -f "$CANDIDATE_CONTAINER" >/dev/null
+  [[ "$(docker inspect --format '{{.Id}}' "$CANDIDATE_CONTAINER")" == "$TEST_CONTAINER_ID" ]] || fail "proefcontainer-ID gewijzigd"
+  docker rm -f "$TEST_CONTAINER_ID" >/dev/null
   rm -rf -- "$TEST_DATA" "$TEST_DUMP"
 
   echo "== Gecontroleerde imagewisseling met automatische rollback =="
+  ORIGINAL_CONTAINER_ID="$(docker inspect --format '{{.Id}}' "$ACTIVE_CONTAINER")"
+  docker inspect "$ACTIVE_CONTAINER" > "$TASK_ROOT/original-container.json"
   SWITCH_STARTED=1
   docker stop "$ACTIVE_CONTAINER" >/dev/null
   docker rename "$ACTIVE_CONTAINER" "$PREVIOUS_CONTAINER"
+  docker update --restart=no "$PREVIOUS_CONTAINER" >/dev/null
   docker tag "$EXPECTED_OLD_IMAGE" "$PREVIOUS_TAG"
   docker tag "$CANDIDATE_ID" "$CANONICAL_TAG"
   docker image rm "$CANDIDATE_TAG" >/dev/null
-  docker run -d --name "$ACTIVE_CONTAINER" --restart unless-stopped \
-    --env-file "$MYSQL_ENV" -p 127.0.0.1:3307:3306 \
-    -v "$EXPECTED_DATA_MOUNT:/var/lib/mysql" "$CANDIDATE_ID" \
-    --local-infile=0 --mysqlx=0 --binlog-expire-logs-seconds=259200 --innodb-redo-log-capacity=536870912 >/dev/null
+  if [[ -f "$stage/image_maintenance_runtime.py" ]]; then
+    # The managed route preserves the exact running container configuration.
+    NEW_CONTAINER_ID="$(python3 -IB - "$stage" "$TASK_ROOT/original-container.json" "$CANDIDATE_ID" "$ACTIVE_CONTAINER" <<'PYTHON'
+import json,sys
+sys.path.insert(0,sys.argv[1])
+import image_maintenance_runtime as runtime
+old=json.load(open(sys.argv[2]))[0]
+print(runtime.create(sys.argv[4],runtime.clone_configuration(old,sys.argv[3])),flush=True)
+PYTHON
+)"
+    [[ "$NEW_CONTAINER_ID" =~ ^[a-f0-9]{64}$ ]] || fail "nieuwe container-ID ontbreekt"
+    docker start "$NEW_CONTAINER_ID" >/dev/null
+  else
+    NEW_CONTAINER_ID="$(docker run -d --name "$ACTIVE_CONTAINER" --restart unless-stopped \
+      --env-file "$MYSQL_ENV" -p 127.0.0.1:3307:3306 \
+      -v "$EXPECTED_DATA_MOUNT:/var/lib/mysql" "$CANDIDATE_ID" \
+      --local-infile=0 --mysqlx=0 --binlog-expire-logs-seconds=259200 --innodb-redo-log-capacity=536870912)"
+  fi
   wait_mysql "$ACTIVE_CONTAINER" || fail "nieuwe actieve MySQL werd niet gereed"
-  [[ "$(docker inspect --format '{{.Image}}' "$ACTIVE_CONTAINER")" == "$CANDIDATE_ID" ]] || fail "actieve image wijkt af"
+  [[ "$(docker inspect --format '{{.Id}}|{{.Image}}' "$ACTIVE_CONTAINER")" == "$NEW_CONTAINER_ID|$CANDIDATE_ID" ]] || fail "actieve container of image wijkt af"
   [[ "$(docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/mysql"}}{{.Source}}{{end}}{{end}}' "$ACTIVE_CONTAINER")" == "$EXPECTED_DATA_MOUNT" ]] || fail "actieve datamount wijkt af"
+  if [[ -f "$stage/image_maintenance_runtime.py" ]]; then
+    python3 -IB - "$stage" "$TASK_ROOT/original-container.json" "$CANDIDATE_ID" "$ACTIVE_CONTAINER" <<'PYTHON'
+import json,sys
+sys.path.insert(0,sys.argv[1])
+import image_maintenance_runtime as runtime
+runtime.runtime_equal(runtime.container(sys.argv[4]),json.load(open(sys.argv[2]))[0],
+                      same_id=False,image=sys.argv[3])
+PYTHON
+  fi
   /usr/local/libexec/vwgm-admin/check-caddy-mysql-isolation
   smoke_status publieke-home www.vwg-m.nl /welkom/index.asp 200
   smoke_status mysql-soortpagina www.vwg-m.nl '/soorten/vogel.asp?id=90' 200
@@ -424,14 +516,14 @@ SQL
   smoke_status hoofddomein-redirect vwg-m.nl /welkom/index.asp 301
 
   scan_active_with_rollback "$PREVIOUS_CONTAINER"
-  /usr/local/sbin/vwgm-baremetal-backup > "$TASK_ROOT/post-backup.json"
+  write_maintenance_state
+  create_backup > "$TASK_ROOT/post-backup.json"
   validate_backup
   grep -Fq "$CANDIDATE_ID" "$BACKUP_DIR/vwg-m-baremetal-latest-manifest.json" || fail "definitieve back-up mist nieuwe image"
   grep -Fq "$EXPECTED_OLD_IMAGE" "$BACKUP_DIR/vwg-m-baremetal-latest-manifest.json" || fail "definitieve back-up mist rollbackimage"
   [[ "$(cat "$STATE_FILE")" == "$EXPECTED_DATA_COMMIT" ]] || fail "Meijendel-datarelease wijzigde tijdens onderhoud"
   validate_image_inventory "$PREVIOUS_TAG"
   rm -rf -- "$TASK_ROOT"
-  write_maintenance_state
   SUCCESS=1
   printf 'GROEN|mysql-974-security-rebuild|rollback=behouden|image=%s|rollback_image=%s|mysql=9.7.4|uid=1999|high=0|critical=0|data_commit=%s\n' \
     "$CANDIDATE_ID" "$EXPECTED_OLD_IMAGE" "$EXPECTED_DATA_COMMIT"

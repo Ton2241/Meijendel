@@ -100,14 +100,15 @@ rollback_log="$(mktemp -t vwgm-mysql974-rollback.XXXXXX)"
   EXPECTED_OLD_IMAGE=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   CANONICAL_TAG=vwgm-mysql:9.7.4
   CANDIDATE_ID=''
-  TASK_ROOT=''
+  TASK_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/vwgm-mysql-rollback.XXXXXX")"
+  ORIGINAL_CONTAINER_ID=old-id
   SWITCH_STARTED=1
   SUCCESS=0
   docker() {
     printf '%s\n' "$*" >> "$rollback_log"
-    if [[ "$1 $2" == "inspect $PREVIOUS_CONTAINER" ]]; then return 1; fi
+    if [[ "$1" == inspect && "${*: -1}" == "$PREVIOUS_CONTAINER" ]]; then return 1; fi
     if [[ "$1 $2" == "inspect --format" && "${*: -1}" == "$ACTIVE_CONTAINER" ]]; then
-      printf '%s\n' "$EXPECTED_OLD_IMAGE"
+      if [[ "$3" == *State.Status* ]]; then printf '%s\n' "$ORIGINAL_CONTAINER_ID|$EXPECTED_OLD_IMAGE|running"; else printf '%s\n' "$ORIGINAL_CONTAINER_ID|$EXPECTED_OLD_IMAGE"; fi
       return 0
     fi
     if [[ "$1 $2" == "inspect $ACTIVE_CONTAINER" ]]; then return 0; fi
@@ -164,7 +165,7 @@ for marker in \
   'EXPECTED_OLD_IMAGE' 'EXPECTED_DATA_COMMIT' 'EXPECTED_DATA_MOUNT' \
   'vulnerability-audit-root --image' 'require_candidate_packages' \
   'validate-mysql' '9.7.4 9.7.4' 'SWITCH_STARTED=1' \
-  'vwgm-baremetal-backup' 'restore_check_backup.sh' \
+  'integral_backup.py' 'restore_check_backup.sh' \
   'mysql-974-security-rebuild.json' 'write_maintenance_state' 'EXPECTED_ROLLBACK_IMAGE' \
   'check-caddy-mysql-isolation' 'GROEN|mysql-974-security-rebuild' \
   'GROEN|mysql-974-security-finalisatie'; do
