@@ -383,11 +383,12 @@ def planned_cleanup(linux, context, proof, observed, now):
         sealed_packages=[item for item in context["sealed_packages"] if item["package_digest"] in deletable_digests],
         inbox=[item for item in context["inbox"] if item["digest"] in deletable_digests],
     )
-    # A cache with any known child still has a reference. Keep it for a later
-    # inventory where that reference can be shown to have disappeared.
-    referenced = {parent for item in observed["build_cache"] for parent in item["Parents"]}
-    eligible_caches = [item for item in observed["build_cache"] if item["ID"] not in referenced]
-    plan = linux.build_finalization_plan(scoped, proof, dict(observed, build_cache=eligible_caches))
+    # The deployed Linux helper still requires UsageCount == 0. Keep its
+    # release/path checks and supply our independently checked cache plan.
+    plan = linux.build_finalization_plan(scoped, proof, dict(observed, build_cache=[]))
+    caches = cache_plan(observed["build_cache"])
+    plan["objects"].extend(caches)
+    plan["projected_free_bytes"] += sum(item["bytes"] for item in caches)
     retained = [item["path"] for item in context["sealed_packages"]
                 if item["package_digest"] not in historical and item["package_digest"] not in protected]
     plan["retained"] = context.get("ignored", []) + [
@@ -455,22 +456,52 @@ def context_fd(directory):
         os.close(fd)
 
 
-def checked_cache_selectors(linux, identifier):
+# BuildKit stores disposable build data in these record types. Retain
+# frontend/internal and unknown types, and all image-shared records.
+DISPOSABLE_CACHE_TYPES = {"regular", "source.local", "source.git.checkout", "exec.cachemount"}
+
+
+def cache_disposable(record):
+    return (record["Reclaimable"] is True and record["Shared"] is False
+            and record["Type"] in DISPOSABLE_CACHE_TYPES)
+
+
+def cache_plan(records):
+    # UsageCount is a historical counter. Reclaimable reports current use.
+    # Plan leaves first; a retained child also retains its entire ancestry.
+    remaining = {item["ID"]: item for item in records}
+    plan = []
+    while True:
+        referenced = {parent for item in remaining.values() for parent in item["Parents"]}
+        leaves = [item for item in remaining.values()
+                  if item["ID"] not in referenced and cache_disposable(item)]
+        if not leaves:
+            return plan
+        for item in leaves:
+            plan.append({"kind": "buildkit_cache", "id": item["ID"],
+                         "reason": "reclaimable, private, disposable build cache; children first",
+                         "bytes": item["Size"]})
+            del remaining[item["ID"]]
+
+
+def checked_cache_selectors(linux, identifier, *, preceding=()):
     if not CACHE_ID.fullmatch(identifier):
         raise ValueError("BuildKit-verwijderopdracht mist één exact cache-ID")
-    # Buildx v0.38.1 translates id= to a regular expression. The two
-    # boolean fields are presence flags in BuildKit, with an empty value.
-    selectors = (f"id=^{identifier}$", 'private=""', 'immutable=""')
     seen = build_cache(linux)
-    if any(identifier in item["Parents"] for item in seen):
-        raise ValueError("BuildKit-cache kreeg inmiddels een afhankelijkheid")
+    matches = [item for item in seen if item["ID"] == identifier]
+    if len(matches) != 1 or not cache_disposable(matches[0]):
+        raise ValueError("BuildKit-cache is niet aantoonbaar vrij en privé")
+    if any(identifier in item["Parents"] and item["ID"] not in preceding for item in seen):
+        raise ValueError("BuildKit-cache heeft nog een afhankelijkheid")
+    # Buildx translates id= to a regex. Presence flags have empty values.
+    flag = 'mutable=""' if matches[0]["Mutable"] else 'immutable=""'
+    selectors = (f"id=^{identifier}$", 'private=""', flag)
     selected = build_cache(linux, selectors)
     if len(selected) != 1 or selected[0]["ID"] != identifier:
         raise ValueError("BuildKit-selectors leverden niet exact het geplande cache-ID")
     record = selected[0]
-    if (record["Reclaimable"] is not True or record["Shared"] is not False
-            or record["Mutable"] is not False or record["UsageCount"] != 0):
-        raise ValueError("BuildKit-cache is inmiddels in gebruik")
+    if not cache_disposable(record) or record["Mutable"] != matches[0]["Mutable"]:
+        raise ValueError("BuildKit-cache is inmiddels gewijzigd of in gebruik")
     return selectors
 
 
@@ -544,9 +575,11 @@ def finalize(linux):
         linux.require_pending_finalization(state, active, context["journal"]["activated_at"])
         local_builder(linux)
         plan = planned_cleanup(linux, context, proof, inventory(linux), now) | {"proof_sha256": proof_digest}
+        preceding = set()
         for item in plan["objects"]:
             if item["kind"] == "buildkit_cache":
-                checked_cache_selectors(linux, item["id"])
+                checked_cache_selectors(linux, item["id"], preceding=preceding)
+                preceding.add(item["id"])
             else:
                 path_candidate(linux, item)
         linux._write_finalization_audit("planned", active, active["package_digest"],
@@ -610,9 +643,61 @@ def finalize(linux):
             raise
 
 
+def docker_runtime(linux):
+    containers = inventory(linux, include_cache=False)["containers"]
+    images = linux.run([*DOCKER, "image", "ls", "--no-trunc", "--format", "{{.ID}}|{{.Repository}}|{{.Tag}}"],
+                       capture_output=True, text=True).stdout.splitlines()
+    states = linux.run([*DOCKER, "ps", "-a", "--no-trunc", "--format", "{{.ID}}|{{.Image}}|{{.State}}"],
+                       capture_output=True, text=True).stdout.splitlines()
+    return sorted(containers, key=lambda item: item["name"]), sorted(images), sorted(states)
+
+
+def cache_only(linux):
+    # Separate owner-approved maintenance of the builder after a completed
+    # release. Never reopen finalization or remove a release, rollback or image.
+    with linux.global_lock():
+        state = linux.jsonfile(linux.FINALIZATION_STATE)
+        active = linux.current_release_identity()
+        if state.get("status") != "complete" or not linux._same_identity(state["release"], active):
+            raise ValueError("Geen afgeronde actuele release voor afzonderlijke cacheopruiming")
+        local_builder(linux)
+        before = docker_runtime(linux)
+        space = shutil.disk_usage(linux.CONTROL).free
+        records = build_cache(linux)
+        plan = cache_plan(records)
+        planned = {item["id"] for item in plan}
+        preceding = set()
+        for item in plan:
+            checked_cache_selectors(linux, item["id"], preceding=preceding)
+            preceding.add(item["id"])
+        for item in records:
+            print("CACHE|" + json.dumps({key: item[key] for key in
+                  ("ID", "Type", "Size", "Reclaimable", "Shared", "Mutable", "UsageCount", "Parents")}
+                  | {"planned": item["ID"] in planned}), flush=True)
+        print(f"CACHEPLAN|records={len(records)}|kandidaten={len(plan)}|bytes={sum(item['bytes'] for item in plan)}|vrij={space}", flush=True)
+        remaining = {item["ID"] for item in records}
+        try:
+            for item in plan:
+                identifier = item["id"]
+                if identifier not in remaining:
+                    raise ValueError("Cache-ID onverwacht verdwenen vóór eigen verwijdering")
+                remove_cache(linux, ["docker", "buildx", "prune", "--force", "--filter",
+                                      "id=" + identifier, "--filter", "inuse=false"], lambda: None)
+                observed = {record["ID"] for record in build_cache(linux)}
+                if remaining - observed != {identifier} or observed - remaining:
+                    raise ValueError("BuildKit-inventaris wijkt af van de exacte verwijderopdracht")
+                remaining = observed
+                print(f"CACHE|verwijderd|{identifier}|bytes={item['bytes']}", flush=True)
+        finally:
+            if before != docker_runtime(linux) or not linux._same_identity(linux.current_release_identity(), active):
+                raise ValueError("Actieve release of Docker-inventaris wijzigde tijdens cacheopruiming")
+        free = shutil.disk_usage(linux.CONTROL).free
+        return f"cache-afgerond|verwijderd={len(plan)}|vrij_voor={space}|vrij_na={free}|verschil={free-space}"
+
+
 def main():
-    if os.geteuid() != 0 or len(sys.argv) != 1:
-        print("BLOKKADE|automatische-vps-opruiming|vaste root-opdracht zonder argumenten", file=sys.stderr)
+    if os.geteuid() != 0 or sys.argv[1:] not in ([], ["--cache-only"]):
+        print("BLOKKADE|automatische-vps-opruiming|vaste root-opdracht of afzonderlijke cacheopruiming vereist", file=sys.stderr)
         return 2
     os.umask(0o077)
 
@@ -625,13 +710,13 @@ def main():
         linux = load_linux_helper()
         root_directory(linux.STATE)
         root_directory(linux.CONTROL)
-        result = finalize(linux)
+        result = cache_only(linux) if sys.argv[1:] else finalize(linux)
     except (OSError, ValueError, RuntimeError, KeyError, TypeError, subprocess.CalledProcessError) as error:
         print(f"BLOKKADE|automatische-vps-opruiming|{error}", file=sys.stderr)
         return 1
     if result == "ruimte-onder-36-gib":
         print(f"AANDACHT|automatische-vps-opruiming|{result}")
-    elif result.startswith("afgerond|"):
+    elif result.startswith(("afgerond|", "cache-afgerond|")):
         print(f"GROEN|automatische-vps-opruiming|{result}")
     else:
         print(f"STATUS|automatische-vps-opruiming|{result}")

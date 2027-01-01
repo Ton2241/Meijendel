@@ -35,7 +35,7 @@ class AutomaticReleaseCleanup(unittest.TestCase):
         self.linux.jsonfile.return_value = self.state
         self.linux.current_release_identity.return_value = self.active
         self.linux.require_pending_finalization.return_value = False
-        self.linux.build_finalization_plan.return_value = {}
+        self.linux.build_finalization_plan.return_value = {"objects": [], "projected_free_bytes": 0}
         self.linux.guard = Mock()
         self.linux._write_finalization_audit.return_value = {"recorded_at": "now"}
         self.lock = []
@@ -129,7 +129,7 @@ class AutomaticReleaseCleanup(unittest.TestCase):
     def test_buildkit_requires_exact_filters_and_no_shared_cache(self):
         linux = Mock()
         record = {"ID": "example123", "Reclaimable": True, "Shared": False,
-                  "Mutable": False, "UsageCount": 0, "Parents": []}
+                  "Mutable": False, "UsageCount": 5, "Parents": [], "Type": "regular"}
         with patch.object(automatic, "build_cache", return_value=[record]) as selected:
             automatic.remove_cache(linux, ["docker", "buildx", "prune", "--force", "--filter",
                                            "id=example123", "--filter", "inuse=false"], Mock())
@@ -142,6 +142,60 @@ class AutomaticReleaseCleanup(unittest.TestCase):
         self.assertIn("--builder", invocation)
         with self.assertRaises(ValueError):
             automatic.remove_cache(linux, ["docker", "buildx", "prune", "--force"], Mock())
+
+    def test_cache_plan_historical_count_mutable_and_retained_ancestry(self):
+        def record(identifier, parents=(), **values):
+            return {"ID": identifier, "Parents": list(parents), "Size": 12,
+                    "UsageCount": 8, "Reclaimable": True, "Shared": False,
+                    "Mutable": False, "Type": "regular"} | values
+        records = [record("parent123"), record("leaf123", ["parent123"]),
+                   record("mutable123", Mutable=True, Type="source.local"),
+                   record("keepancestor"), record("shared123", ["keepancestor"], Shared=True),
+                   record("active123", Reclaimable=False),
+                   record("unknown123", Mutable=True, Type="unknown")]
+        plan = automatic.cache_plan(records)
+        self.assertEqual([item["id"] for item in plan], ["leaf123", "mutable123", "parent123"])
+        self.assertEqual(sum(item["bytes"] for item in plan), 36)
+
+    def test_mutable_cache_uses_exact_mutable_selector_and_rechecks_parents(self):
+        record = {"ID": "mutable123", "Parents": [], "Size": 12, "UsageCount": 9,
+                  "Reclaimable": True, "Shared": False, "Mutable": True, "Type": "source.local"}
+        with patch.object(automatic, "build_cache", return_value=[record]) as selected:
+            self.assertEqual(automatic.checked_cache_selectors(self.linux, "mutable123"),
+                             ("id=^mutable123$", 'private=""', 'mutable=""'))
+            self.assertEqual(selected.call_args.args[1][-1], 'mutable=""')
+        child = record | {"ID": "child123", "Parents": ["mutable123"]}
+        with patch.object(automatic, "build_cache", side_effect=[[record, child], [record]]):
+            automatic.checked_cache_selectors(self.linux, "mutable123", preceding={"child123"})
+        with patch.object(automatic, "build_cache", return_value=[record, child]):
+            with self.assertRaisesRegex(ValueError, "afhankelijkheid"):
+                automatic.checked_cache_selectors(self.linux, "mutable123")
+        for change in ({"Reclaimable": False}, {"Shared": True}, {"Type": "unknown"}):
+            with patch.object(automatic, "build_cache", return_value=[record | change]):
+                with self.assertRaises(ValueError):
+                    automatic.checked_cache_selectors(self.linux, "mutable123")
+
+    def test_cache_only_checks_exact_ids_and_preserves_runtime(self):
+        self.state["status"] = "complete"
+        records = [{"ID": "leaf123", "Type": "source.local", "Size": 12,
+                    "Reclaimable": True, "Shared": False, "Mutable": True,
+                    "UsageCount": 3, "Parents": []},
+                   {"ID": "shared123", "Type": "regular", "Size": 20,
+                    "Reclaimable": True, "Shared": True, "Mutable": False,
+                    "UsageCount": 2, "Parents": []}]
+        with (patch.object(automatic, "local_builder"),
+              patch.object(automatic, "docker_runtime", return_value=([], [], [])) as runtime,
+              patch.object(automatic, "build_cache", side_effect=[records, records[1:]]),
+              patch.object(automatic, "checked_cache_selectors") as check,
+              patch.object(automatic, "remove_cache") as remove,
+              patch.object(automatic.shutil, "disk_usage", side_effect=[Mock(free=100), Mock(free=112)])):
+            self.assertEqual(automatic.cache_only(self.linux),
+                             "cache-afgerond|verwijderd=1|vrij_voor=100|vrij_na=112|verschil=12")
+        self.assertEqual(check.call_args.args[1], "leaf123")
+        self.assertIn("id=leaf123", remove.call_args.args[1])
+        self.assertEqual(runtime.call_count, 2)
+        self.linux.secret_json.assert_not_called()
+        self.assertEqual(self.lock, ["locked", "released"])
 
     def test_success_with_unknown_candidates_still_retained(self):
         self.linux.apply_finalization_plan.return_value = {"free_bytes_after": 40 * 1024**3}
@@ -286,7 +340,7 @@ class AutomaticReleaseCleanup(unittest.TestCase):
                             (paths["historical"] / "release.json").write_text("{}")
                         context = automatic.live_context(self.linux, {"release": identities[paths["active"]]})
                         context["sealed_packages"] = sealed
-                        self.linux.build_finalization_plan.return_value = {}
+                        self.linux.build_finalization_plan.return_value = {"objects": [], "projected_free_bytes": 0}
                         plan = automatic.planned_cleanup(self.linux, context, {}, self.inventory,
                                                          datetime.now(timezone.utc))
                         candidates = self.linux.build_finalization_plan.call_args.args[0]
